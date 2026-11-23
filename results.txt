@@ -1,0 +1,2 @@
+queue | train 575 | test 144 | acc 0.5694 | macro F1 0.6478
+priority | train 575 | test 144 | acc 0.6250 | macro F1 0.6205
