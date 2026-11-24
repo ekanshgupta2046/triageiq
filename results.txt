@@ -1,2 +1,8 @@
 queue | train 575 | test 144 | acc 0.5694 | macro F1 0.6478
 priority | train 575 | test 144 | acc 0.6250 | macro F1 0.6205
+queue | TF-IDF 5-fold CV | accuracy 0.5925 +/- 0.0200 | macro F1 0.6236 +/- 0.0252 | majority baseline 0.3129
+priority | TF-IDF 5-fold CV | accuracy 0.6189 +/- 0.0264 | macro F1 0.6020 +/- 0.0348 | majority baseline 0.4145
+type | TF-IDF 5-fold CV | accuracy 0.8151 +/- 0.0427 | macro F1 0.8039 +/- 0.0486 | majority baseline 0.4381
+queue | TF-IDF: acc 0.5925, F1 0.6236 | Embeddings: acc 0.4714, F1 0.4933
+priority | TF-IDF: acc 0.6189, F1 0.6020 | Embeddings: acc 0.4757, F1 0.4666
+type | TF-IDF: acc 0.8151, F1 0.8039 | Embeddings: acc 0.7330, F1 0.7306

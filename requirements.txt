@@ -5,3 +5,8 @@ joblib
 fastapi
 uvicorn
 langdetect
+matplotlib
+langdetect
+sentence-transformers
+chromadb
+pytest

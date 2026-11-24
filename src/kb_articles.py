@@ -1,0 +1,92 @@
+ARTICLES = [
+    {
+        "id": "kb001",
+        "title": "VPN keeps disconnecting",
+        "queue": "IT Support",
+        "text": "Check that your internet connection is stable. Update the VPN client to the latest version. Switch the protocol from UDP to TCP in the VPN settings. Turn off other VPN apps and check that the firewall is not blocking the client. Restart the router. If the problem continues, collect the client logs and send them to the network team.",
+    },
+    {
+        "id": "kb002",
+        "title": "Reset a forgotten password",
+        "queue": "IT Support",
+        "text": "Open the self service password reset page and enter your username. Verify your identity with the code sent to your email or phone. Choose a new password that follows the password rules. Wait five minutes for the change to sync, then sign out of all devices and sign in again. If you cannot reach your recovery email, contact IT with your employee ID.",
+    },
+    {
+        "id": "kb003",
+        "title": "Account locked after failed logins",
+        "queue": "IT Support",
+        "text": "Accounts lock for 15 minutes after too many wrong passwords. Wait for the lock to end or unlock the account from the self service portal. Check for old saved passwords on your phone, mail app or mapped drives, since these often cause repeated failed attempts. After unlocking, update the saved password everywhere.",
+    },
+    {
+        "id": "kb004",
+        "title": "Duplicate charge or double billing",
+        "queue": "Billing and Payments",
+        "text": "Check your bank statement to see whether the second charge is pending or posted. Pending duplicate charges usually disappear within three to five days. If both charges are posted, send us the invoice numbers and the dates of both charges. The duplicate amount is refunded to the original payment method within five to ten business days.",
+    },
+    {
+        "id": "kb005",
+        "title": "Request a refund",
+        "queue": "Returns and Exchanges",
+        "text": "Refunds are available within 30 days of purchase. Submit a refund request with your order number and the reason. After approval, the money goes back to the original payment method within five to ten business days. Items must be unused and in their original packaging unless they arrived damaged.",
+    },
+    {
+        "id": "kb006",
+        "title": "Cannot access a shared drive or network folder",
+        "queue": "IT Support",
+        "text": "Confirm that you are on the office network or connected to the VPN. Check that your account is in the access group for the folder. Disconnect and map the drive again with your current credentials. If it still fails, ask the folder owner to grant permission or raise a request for access.",
+    },
+    {
+        "id": "kb007",
+        "title": "Wi-Fi connected but no internet",
+        "queue": "Technical Support",
+        "text": "Forget the network and join it again. Restart your device and the router. Check whether other devices have the same problem. Open a command prompt and run ipconfig /flushdns to clear the DNS cache. If every device is affected, contact the internet provider or the network team.",
+    },
+    {
+        "id": "kb008",
+        "title": "Application crashes on startup",
+        "queue": "Technical Support",
+        "text": "Restart the computer and open the application again. Update to the latest version. Clear the application cache, then reinstall it if the crash continues. Check the application log for the error message. When you report the problem, include the error message, the version number and what you did just before the crash.",
+    },
+    {
+        "id": "kb009",
+        "title": "Email not sending or receiving",
+        "queue": "Technical Support",
+        "text": "Check whether your mailbox is full, since a full mailbox blocks incoming mail. Look in the outbox for stuck messages and check the service status page for outages. Remove and add the email account again. Check your spam and inbox rules in case mail is being moved or deleted automatically.",
+    },
+    {
+        "id": "kb010",
+        "title": "Suspected phishing email",
+        "queue": "Technical Support",
+        "text": "Do not click links or open attachments. Report the message with the report phishing button, or forward it as an attachment to the security team. If you already clicked a link or entered a password, change your password right away and run a security scan. Tell the security team so they can check for other affected users.",
+    },
+    {
+        "id": "kb011",
+        "title": "Set up multi-factor authentication",
+        "queue": "IT Support",
+        "text": "Install an authenticator app on your phone. Scan the QR code shown in your account security settings and enter the six digit code to confirm. Save the backup codes in a safe place. If you lose or change your phone, contact IT to reset your multi-factor authentication and set it up again.",
+    },
+    {
+        "id": "kb012",
+        "title": "Slow laptop performance",
+        "queue": "Technical Support",
+        "text": "Restart the laptop. Open Task Manager and look for apps using a lot of CPU or memory. Disable unneeded startup apps. Keep at least 15 percent of the disk free. Install pending updates and run a malware scan. If the laptop is very old and still slow, raise a request for a hardware replacement.",
+    },
+    {
+        "id": "kb013",
+        "title": "Printer not working",
+        "queue": "Technical Support",
+        "text": "Check the power, paper and cable or network connection. Set the printer as the default printer. Clear the print queue and try again. If it still does not print, remove the printer and reinstall the driver from the manufacturer website.",
+    },
+    {
+        "id": "kb014",
+        "title": "Service outage or maintenance notice",
+        "queue": "Service Outages and Maintenance",
+        "text": "Check the status page for known outages and planned maintenance windows. If many users are affected, an incident is probably already open, so do not create a duplicate ticket. Subscribe to status updates to get the estimated time of recovery. Contact support only if the status page shows no issue.",
+    },
+    {
+        "id": "kb015",
+        "title": "Software installation or license request",
+        "queue": "IT Support",
+        "text": "Check the approved software catalog first. If the software is listed, raise an installation request. For software that is not listed, submit a request with your manager's approval and the business reason. Licenses are usually assigned within one to two business days.",
+    },
+]
