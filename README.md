@@ -5,7 +5,7 @@ Agentic IT service desk. Classify, retrieve, resolve, escalate.
 TriageIQ reads an IT support ticket and does three things:
 1. Predicts its **type**, **queue** and **priority**.
 2. Retrieves the most relevant **knowledge base articles** for the fix.
-3. (In progress) Decides whether to resolve the ticket automatically or **escalate it to a human** when the model is not confident.
+3. Decides whether the ticket can be routed automatically or must be **escalated to a human** when the model is not confident.
 
 ## Status
 
@@ -14,8 +14,9 @@ TriageIQ reads an IT support ticket and does three things:
 | Ticket classifier (type, queue, priority) | Done |
 | Comparison: TF-IDF vs sentence embeddings | Done |
 | Knowledge base retrieval (ChromaDB) | Done |
-| Confidence threshold for escalation | In progress |
-| FastAPI endpoint | In progress |
+| Per-label confidence thresholds for escalation | Done |
+| FastAPI endpoint (`/triage`) | Done |
+| Tests (pytest) | Done |
 | LangGraph agent workflow (triage, resolver, escalation) | Planned |
 | ServiceNow REST API integration | Planned |
 
@@ -71,19 +72,74 @@ Read this number with care:
 
 A harder test set (more tickets, little shared vocabulary, some with no matching article) is planned.
 
+### Confidence-based escalation
+
+The classifier outputs a probability for each class. The highest one is the model's confidence. If it is above a threshold, the ticket is handled automatically; otherwise it goes to a human. Thresholds are **per label**, because a confident prediction looks different with 10 queue classes than with 4 type classes.
+
+| Label | Threshold | Auto-handled (held-out half) | Accuracy on auto-handled | Accuracy if everything were handled |
+|---|---|---|---|---|
+| Queue | 0.22 | 20.6% (74 tickets) | 93.2% (about 85% to 97%) | 59.3% |
+| Type | 0.48 | 51.9% (187 tickets) | 92.5% (about 89% to 96%) | 81.5% |
+| Priority | none | not automated | not applicable | 61.9% |
+
+How the thresholds were chosen: the cross-validated predictions were split in two. On the first half, each threshold was set to the lowest value that reached 90% accuracy on the tickets it handles. The numbers above come from the other half. The ranges reflect the small number of tickets.
+
+Priority is **suggestion only**. No threshold reached 90% accuracy with useful coverage (the only rows above 90% covered about 5.6% of tickets), so a human always confirms priority.
+
+`needs_human` is driven by the queue confidence, because routing is the main action.
+
+Example (short ticket, real output):
+
+```
+I forgot my password and need it reset
+queue: Technical Support (confidence 0.146, below 0.22) -> needs_human: True
+suggested article: kb002 "Reset a forgotten password" (distance 0.3236)
+```
+
+The model is unsure about short tickets and escalates them, but retrieval still suggests the right article, so the human reviewer gets a head start.
+
+## API
+
+Start the server from the project root (run `python src/train_final.py` first so the models exist):
+
+```
+python -m uvicorn app.main:app --reload
+```
+
+Then open http://127.0.0.1:8000/docs, or call it from PowerShell:
+
+```
+Invoke-RestMethod -Uri http://127.0.0.1:8000/triage -Method Post -ContentType "application/json" -Body '{"text": "I was charged twice for my subscription this month"}'
+```
+
+The response contains `queue`, `type` and `priority` with confidences, the `queue_auto` and `type_auto` flags, `needs_human`, and the top 3 `suggested_articles`.
+
+<!-- Add the /docs screenshot here once taken: ![API docs](docs/api_docs.png) -->
+
+## Tests
+
+```
+python -m pytest -v
+```
+
+7 tests pass: response fields, confidence values, very short input, `needs_human` consistency, a billing ticket smoke test, the API endpoint and rejection of a request without `text`.
+
 ## Key findings
 
 1. A simple TF-IDF model beat sentence embeddings on every classification task here. A more complex method is not automatically better on a small dataset.
 2. Ticket type is the easiest label (81.5%). Queue and priority are harder because the queues overlap and priority depends on tone.
-3. The model is confident on long, formal tickets and unsure on short, informal ones. This is why escalation to a human when confidence is low is part of the design.
+3. Confidence works as a signal: accuracy rises steeply on the tickets the model is sure about, which is what makes escalation possible. On the short example tickets tried, the model was unsure and escalated.
 
 ## Limitations
 
 - Small dataset: 719 tickets after cleaning, and some classes have only 14 to 22 tickets.
-- The training emails are long and formal. Short tickets get low-confidence predictions.
-- The queues Technical Support, IT Support and Product Support overlap, which caps queue accuracy.
+- The training emails are long and formal. Short tickets get low-confidence predictions and mostly escalate.
+- Queue automation covers only about a fifth of tickets, because the queues Technical Support, IT Support and Product Support overlap.
+- Priority is not automated: the model is too weak on it.
+- The thresholds were chosen on cross-validated predictions from the same dataset, so real-world rates may differ.
 - The knowledge base is synthetic (written for this project), not real documentation.
-- Results come from cross-validation on one dataset, so they say little about other companies' tickets.
+- Known data issue: the ticket text contains literal `\n` sequences (backslash and n) instead of line breaks, which creates a few junk tokens. Not fixed yet.
+- Results come from one dataset, so they say little about other companies' tickets.
 
 ## Project structure
 
@@ -98,14 +154,21 @@ src/
   build_kb.py            build the ChromaDB collection
   retrieve.py            retrieve the top k articles for a ticket
   eval_retrieval.py      hit rate on hand-written test tickets
+  threshold_curve.py     confidence thresholds and held-out check
+  train_final.py         train the final TF-IDF models on all data
+  triage.py              triage function: labels, confidence, escalation, articles
   predict_test.py        try the saved models on example tickets
+app/
+  main.py                FastAPI app with the /triage endpoint
+tests/
+  test_triage.py         pytest tests
 docs/                    confusion matrix images
 results.txt              log of measured results
 ```
 
 ## Setup and run
 
-Requires Python 3.10 to 3.12 and [uv](https://docs.astral.sh/uv/).
+Developed and tested on Python 3.14 on Windows, using [uv](https://docs.astral.sh/uv/).
 
 ```
 uv venv
@@ -123,9 +186,14 @@ python src/evaluate.py
 python src/compare_embeddings.py
 python src/build_kb.py
 python src/eval_retrieval.py
+python src/threshold_curve.py
+python src/train_final.py
+python src/triage.py
+python -m pytest -v
+python -m uvicorn app.main:app --reload
 ```
 
-The first run downloads the dataset and the embedding model (about 90 MB). The `data/`, `models/` and `chroma_db/` folders are created locally and are not stored in the repo.
+The first run downloads the dataset and the embedding model (about 90 MB). The `data/`, `models/` and `chroma_db/` folders are created locally and are not stored in the repo, so `train_final.py` must be run before the API or the tests.
 
 ## Data
 
@@ -141,8 +209,10 @@ duplicates and very short tickets, 719 tickets used.
 - [x] Cross-validation, ticket type, confusion matrices
 - [x] TF-IDF vs embeddings comparison
 - [x] Knowledge base and retrieval
-- [ ] Confidence threshold (auto-route vs escalate)
-- [ ] FastAPI endpoint and pytest tests
+- [x] Per-label confidence thresholds (auto-route vs escalate)
+- [x] FastAPI endpoint and pytest tests
+- [ ] Fix literal `\n` sequences in the text cleaning and re-run all results
+- [ ] Harder retrieval test set, including tickets with no matching article
+- [ ] Merge or rework the overlapping queues to raise queue coverage
 - [ ] LangGraph workflow with triage, resolver and escalation agents and human approval
 - [ ] ServiceNow REST API integration
-- [ ] Harder retrieval test set, including tickets with no matching article
