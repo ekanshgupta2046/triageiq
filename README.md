@@ -211,7 +211,6 @@ duplicates and very short tickets, 719 tickets used.
 - [x] Knowledge base and retrieval
 - [x] Per-label confidence thresholds (auto-route vs escalate)
 - [x] FastAPI endpoint and pytest tests
-- [ ] Fix literal `\n` sequences in the text cleaning and re-run all results
 - [ ] Harder retrieval test set, including tickets with no matching article
 - [ ] Merge or rework the overlapping queues to raise queue coverage
 - [ ] LangGraph workflow with triage, resolver and escalation agents and human approval
