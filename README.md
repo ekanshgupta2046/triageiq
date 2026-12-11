@@ -7,6 +7,44 @@ TriageIQ reads an IT support ticket and does three things:
 2. Retrieves the most relevant **knowledge base articles** for the fix.
 3. Decides whether the ticket can be routed automatically or must be **escalated to a human** when the model is not confident.
 
+## How a ticket flows
+
+```mermaid
+flowchart TD
+  A["Ticket text"] --> B["classify: predict labels and find closest articles"]
+  B -->|"closest article beyond the distance limit"| X["escalate: no close knowledge base article"]
+  B -->|"confident Problem type"| X2["escalate: problem ticket needs investigation"]
+  B -->|"otherwise"| R["resolve: draft fix from top article, suggest queue"]
+  R -->|"confident Incident or Request"| F["finish: auto_resolved"]
+  R -->|"Change type or unsure type"| P["approval: pause for a human"]
+  P -->|"approved"| D1["status: approved"]
+  P -->|"rejected"| D2["status: rejected_by_human"]
+```
+
+Thresholds live in `configs/thresholds.yaml`: the article distance limit and one
+confidence threshold per label. Priority is never automated. Change numbers in the
+yaml, not in code.
+
+## Run the tests
+
+```powershell
+python -m pytest
+```
+
+## Run the evaluations
+
+```powershell
+python src/eval_retrieval.py     # right article for 15 tickets
+python src/eval_workflow.py      # where each ticket ends up, and article accuracy for formal tickets
+python src/measure_margins.py    # gap between the top two articles
+```
+
+## Known limitation
+
+Formal tickets can retrieve a close but wrong article. The locked-out ticket gets
+kb002 (forgotten password) instead of kb003 (locked account). The distance limit does
+not catch this. Planned fix: better retrieval and a human check when two articles are close.
+
 ## Status
 
 | Component | Status |
