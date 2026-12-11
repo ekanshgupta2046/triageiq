@@ -1,10 +1,11 @@
 import joblib
 from retrieve import retrieve
+from config import load_thresholds
 
 # Chosen in Block 7 on held-out data. Thresholds are per label because the
 # models have different numbers of classes (queue 10, type 4), so a confident
 # prediction looks different for each.
-THRESHOLDS = {"queue": 0.22, "type": 0.48}
+THRESHOLDS = load_thresholds()["thresholds"]
 
 queue_model = joblib.load("models/queue_final.joblib")
 priority_model = joblib.load("models/priority_final.joblib")
