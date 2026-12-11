@@ -1,0 +1,66 @@
+import os
+import pytest
+
+if not os.path.exists("models/queue_final.joblib"):
+    pytest.skip("models not trained yet, run src/train_final.py first", allow_module_level=True)
+
+import workflow
+
+
+def make_triage(distance=0.2, type_name="Incident", type_auto=True, queue_auto=True):
+    return {
+        "queue": "IT Support",
+        "queue_confidence": 0.5,
+        "queue_auto": queue_auto,
+        "type": type_name,
+        "type_auto": type_auto,
+        "priority": "high",
+        "needs_human": not queue_auto,
+        "suggested_articles": [{"id": "kb001", "title": "VPN keeps disconnecting", "distance": distance}],
+    }
+
+
+def test_far_article_escalates():
+    state = {"triage": make_triage(distance=0.99)}
+    assert workflow.route_after_classify(state) == "escalate"
+
+
+def test_confident_problem_ticket_escalates():
+    state = {"triage": make_triage(type_name="Problem")}
+    assert workflow.route_after_classify(state) == "escalate"
+
+
+def test_close_article_goes_to_resolve():
+    state = {"triage": make_triage()}
+    assert workflow.route_after_classify(state) == "resolve"
+
+
+def test_confident_incident_finishes_without_human():
+    state = {"triage": make_triage(type_name="Incident")}
+    assert workflow.route_after_resolve(state) == "finish"
+
+
+def test_change_ticket_needs_approval():
+    state = {"triage": make_triage(type_name="Change")}
+    assert workflow.route_after_resolve(state) == "approval"
+
+
+def test_unsure_type_needs_approval():
+    state = {"triage": make_triage(type_name="Incident", type_auto=False)}
+    assert workflow.route_after_resolve(state) == "approval"
+
+
+def test_pause_and_resume_with_approval(monkeypatch):
+    monkeypatch.setattr(workflow, "triage_ticket", lambda text: make_triage(type_name="Change"))
+    result = workflow.run_ticket("upgrade the server", "test-approve")
+    assert "__interrupt__" in result
+    final = workflow.approve("test-approve", True)
+    assert final["status"] == "approved"
+
+
+def test_pause_and_resume_with_rejection(monkeypatch):
+    monkeypatch.setattr(workflow, "triage_ticket", lambda text: make_triage(type_name="Change"))
+    result = workflow.run_ticket("upgrade the server", "test-reject")
+    assert "__interrupt__" in result
+    final = workflow.approve("test-reject", False)
+    assert final["status"] == "rejected_by_human"
