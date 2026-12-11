@@ -10,3 +10,4 @@ langdetect
 sentence-transformers
 chromadb
 pytest
+langgraph

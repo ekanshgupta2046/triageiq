@@ -18,17 +18,22 @@ tests = [
     ("I need Photoshop installed for a project, who approves it", "kb015"),
 ]
 
-hits1 = 0
-hits3 = 0
+def main():
+    hits1 = 0
+    hits3 = 0
 
-for text, expected in tests:
-    ids = [r["id"] for r in retrieve(text, k=3)]
-    if ids[0] == expected:
-        hits1 += 1
-    if expected in ids:
-        hits3 += 1
-    else:
-        print("MISS:", text, "->", ids)
+    for text, expected in tests:
+        ids = [r["id"] for r in retrieve(text, k=3)]
+        if ids[0] == expected:
+            hits1 += 1
+        if expected in ids:
+            hits3 += 1
+        else:
+            print("MISS:", text, "->", ids)
 
-print("hit rate@1:", hits1, "/", len(tests))
-print("hit rate@3:", hits3, "/", len(tests))
+    print("hit rate@1:", hits1, "/", len(tests))
+    print("hit rate@3:", hits3, "/", len(tests))
+
+
+if __name__ == "__main__":
+    main()
