@@ -1,7 +1,8 @@
 from pathlib import Path
 import yaml
+from triageiq.paths import CONFIG_DIR
 
-CONFIG_PATH = Path(__file__).resolve().parent.parent / "configs" / "thresholds.yaml"
+CONFIG_PATH = CONFIG_DIR / "thresholds.yaml"
 
 def check_thresholds(cfg):
     if cfg["article_distance_limit"] <= 0:
