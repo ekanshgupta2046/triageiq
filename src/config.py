@@ -1,0 +1,17 @@
+from pathlib import Path
+import yaml
+
+CONFIG_PATH = Path(__file__).resolve().parent.parent / "configs" / "thresholds.yaml"
+
+def check_thresholds(cfg):
+    if cfg["article_distance_limit"] <= 0:
+        raise ValueError("article_distance_limit must be positive")
+    for name, value in cfg["thresholds"].items():
+        if value is not None and not 0 <= value <= 1:
+            raise ValueError(f"threshold for {name} must be between 0 and 1 or null")
+
+def load_thresholds(path=CONFIG_PATH):
+    with open(path) as f:
+        cfg = yaml.safe_load(f)
+    check_thresholds(cfg)
+    return cfg
