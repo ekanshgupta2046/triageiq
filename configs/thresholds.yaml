@@ -1,0 +1,5 @@
+article_distance_limit: 0.60
+thresholds:
+  queue: 0.22
+  type: 0.48
+  priority: null
