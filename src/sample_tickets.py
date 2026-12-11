@@ -22,6 +22,8 @@ HARD_NEGATIVES = [
     "My external hard drive is not detected",
 ]
 
+FORMAL_EXPECTED = ["kb001", "kb004", "kb003", "kb013"]
+
 FORMAL_MATCHING = [
     "Dear Support Team, I am writing to report that our VPN connection keeps dropping every few minutes, and we are unable to reach the shared network drive. This is affecting our daily work. Please help us resolve this issue as soon as possible.",
     "Dear Customer Support, I noticed that my credit card was charged twice for this month's subscription. Please review the billing records and issue a refund for the duplicate payment.",
