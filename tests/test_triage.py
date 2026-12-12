@@ -6,7 +6,7 @@ if not os.path.exists("models/queue_final.joblib"):
 
 from fastapi.testclient import TestClient
 from triageiq.triage import triage_ticket
-from app.main import app
+from triageiq.api.main import app
 
 client = TestClient(app)
 

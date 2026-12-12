@@ -141,7 +141,7 @@ The model is unsure about short tickets and escalates them, but retrieval still 
 Start the server from the project root (run `python src/train_final.py` first so the models exist):
 
 ```
-python -m uvicorn app.main:app --reload
+python -m uvicorn triageiq.api.main:app --reload
 ```
 
 Then open http://127.0.0.1:8000/docs, or call it from PowerShell:
@@ -226,9 +226,9 @@ python src/build_kb.py
 python src/eval_retrieval.py
 python src/threshold_curve.py
 python src/train_final.py
-python src/triage.py
+python -m triageiq.triage
 python -m pytest -v
-python -m uvicorn app.main:app --reload
+python -m uvicorn triageiq.api.main:app --reload
 ```
 
 The first run downloads the dataset and the embedding model (about 90 MB). The `data/`, `models/` and `chroma_db/` folders are created locally and are not stored in the repo, so `train_final.py` must be run before the API or the tests.
