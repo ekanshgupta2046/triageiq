@@ -4,9 +4,9 @@ import pytest
 if not os.path.exists("chroma_db") or not os.path.exists("models/queue_final.joblib"):
     pytest.skip("knowledge base or models not built yet", allow_module_level=True)
 
-from retrieve import retrieve
+from triageiq.retrieval.retrieve import retrieve
 from workflow import ARTICLE_DISTANCE_LIMIT
-from sample_tickets import UNRELATED, HARD_NEGATIVES, FORMAL_MATCHING, FORMAL_NEGATIVES
+from triageiq.evaluation.sample_tickets import UNRELATED, HARD_NEGATIVES, FORMAL_MATCHING, FORMAL_NEGATIVES
 
 
 def top_distance(text):

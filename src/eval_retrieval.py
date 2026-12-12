@@ -1,4 +1,4 @@
-from retrieve import retrieve
+from triageiq.retrieval.retrieve import retrieve
 
 tests = [
     ("My VPN keeps dropping every few minutes", "kb001"),

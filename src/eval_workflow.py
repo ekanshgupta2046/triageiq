@@ -1,9 +1,8 @@
 from collections import Counter
-from retrieve import retrieve
+from triageiq.retrieval.retrieve import retrieve
 import workflow
 from eval_retrieval import tests
-from sample_tickets import UNRELATED, FORMAL_MATCHING, FORMAL_EXPECTED
-
+from triageiq.evaluation.sample_tickets import UNRELATED, FORMAL_MATCHING, FORMAL_EXPECTED
 
 def outcome(text, thread_id):
     result = workflow.run_ticket(text, thread_id)

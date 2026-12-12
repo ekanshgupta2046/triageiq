@@ -1,6 +1,6 @@
-from retrieve import retrieve
+from triageiq.retrieval.retrieve import retrieve
 from eval_retrieval import tests
-from sample_tickets import FORMAL_MATCHING, FORMAL_EXPECTED
+from triageiq.evaluation.sample_tickets import FORMAL_MATCHING, FORMAL_EXPECTED
 
 rows = list(tests) + list(zip(FORMAL_MATCHING, FORMAL_EXPECTED))
 results = []

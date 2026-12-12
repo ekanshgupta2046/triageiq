@@ -1,5 +1,5 @@
 import joblib
-from retrieve import retrieve
+from triageiq.retrieval.retrieve import retrieve
 from triageiq.config import load_thresholds
 
 # Chosen in Block 7 on held-out data. Thresholds are per label because the
