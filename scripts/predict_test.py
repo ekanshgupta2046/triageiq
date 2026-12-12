@@ -1,7 +1,7 @@
 import joblib
-
-queue_model = joblib.load("models/queue_model.joblib")
-priority_model = joblib.load("models/priority_model.joblib")
+from triageiq.paths import DATA_DIR, MODELS_DIR, PROJECT_ROOT
+queue_model = joblib.load(MODELS_DIR / "queue_model.joblib")
+priority_model = joblib.load(MODELS_DIR / "priority_model.joblib")
 
 print("queues:", list(queue_model.classes_))
 print("priorities:", list(priority_model.classes_))

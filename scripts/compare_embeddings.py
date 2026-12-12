@@ -1,11 +1,12 @@
 import pandas as pd
+from triageiq.paths import DATA_DIR, MODELS_DIR, PROJECT_ROOT
 from sentence_transformers import SentenceTransformer
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 
-df = pd.read_csv("data/clean.csv")
+df = pd.read_csv(DATA_DIR / "clean.csv")
 TEXT_COL = "body"
 
 encoder = SentenceTransformer("all-MiniLM-L6-v2")
@@ -41,7 +42,7 @@ def compare(label_col):
         f"| Embeddings: acc {acc_embed.mean():.4f}, F1 {f1_embed.mean():.4f}"
     )
     print(line)
-    with open("results.txt", "a") as f:
+    with open(PROJECT_ROOT / "results.txt", "a") as f:
         f.write(line + "\n")
 
 

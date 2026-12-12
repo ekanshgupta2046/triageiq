@@ -1,6 +1,6 @@
-import triage
-import workflow
-from config import load_thresholds
+from triageiq import triage
+from triageiq.workflow import graph as workflow
+from triageiq.config import load_thresholds
 
 def test_triage_thresholds_come_from_yaml():
     cfg = load_thresholds()

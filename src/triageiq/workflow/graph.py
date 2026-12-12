@@ -2,10 +2,10 @@ from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import interrupt, Command
-from config import load_thresholds
+from triageiq.config import load_thresholds
 
-from triage import triage_ticket
-from kb_articles import ARTICLES
+from triageiq.triage import triage_ticket
+from triageiq.retrieval.kb_articles import ARTICLES
 
 ARTICLE_DISTANCE_LIMIT = load_thresholds()["article_distance_limit"]
 

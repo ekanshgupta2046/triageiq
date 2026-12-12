@@ -34,9 +34,9 @@ python -m pytest
 ## Run the evaluations
 
 ```powershell
-python src/eval_retrieval.py     # right article for 15 tickets
-python src/eval_workflow.py      # where each ticket ends up, and article accuracy for formal tickets
-python src/measure_margins.py    # gap between the top two articles
+python scripts/eval_retrieval.py     # right article for 15 tickets
+python scripts/eval_workflow.py      # where each ticket ends up, and article accuracy for formal tickets
+python scripts/measure_margins.py    # gap between the top two articles
 ```
 
 ## Known limitation
@@ -53,9 +53,10 @@ not catch this. Planned fix: better retrieval and a human check when two article
 | Comparison: TF-IDF vs sentence embeddings | Done |
 | Knowledge base retrieval (ChromaDB) | Done |
 | Per-label confidence thresholds for escalation | Done |
+| Thresholds in a config file, with tests | Done |
 | FastAPI endpoint (`/triage`) | Done |
-| Tests (pytest) | Done |
-| LangGraph agent workflow (triage, resolver, escalation) | Planned |
+| LangGraph workflow with human approval | Done |
+| Package structure and tests (pytest) | Done |
 | ServiceNow REST API integration | Planned |
 
 ## Results
@@ -70,7 +71,7 @@ All classifier numbers are 5-fold stratified cross-validation (`shuffle=True`, `
 | Queue (routing team) | 10 | 59.3% (+/- 2.0) | 0.624 (+/- 0.025) | 31.3% |
 | Priority (high, medium, low) | 3 | 61.9% (+/- 2.6) | 0.602 (+/- 0.035) | 41.5% |
 
-Setup: TF-IDF (20,000 features, 1 to 2 grams, English stop words) with Logistic Regression (`class_weight="balanced"`). Classes with fewer than 10 tickets are dropped for each label. A single 80/20 split on Day 1 gave similar numbers (queue accuracy 56.9%, priority 62.5%), so the cross-validated results are not a lucky split.
+Setup: TF-IDF (20,000 features, 1 to 2 grams, English stop words) with Logistic Regression (`class_weight="balanced"`). Classes with fewer than 10 tickets are dropped for each label. An initial single 80/20 split gave similar numbers (queue accuracy 56.9%, priority 62.5%), so the cross-validated results are not a lucky split.
 
 ### TF-IDF vs sentence embeddings (same folds)
 
@@ -141,7 +142,7 @@ The model is unsure about short tickets and escalates them, but retrieval still 
 Start the server from the project root (run `python src/train_final.py` first so the models exist):
 
 ```
-python -m uvicorn app.main:app --reload
+python -m uvicorn triageiq.api.main:app --reload
 ```
 
 Then open http://127.0.0.1:8000/docs, or call it from PowerShell:
@@ -160,7 +161,8 @@ The response contains `queue`, `type` and `priority` with confidences, the `queu
 python -m pytest -v
 ```
 
-7 tests pass: response fields, confidence values, very short input, `needs_human` consistency, a billing ticket smoke test, the API endpoint and rejection of a request without `text`.
+27 tests cover the triage function and API, the retrieval cutoffs, every workflow path
+(auto-resolve, approval, rejection, escalation), the config loader and the paths module.
 
 ## Key findings
 
@@ -182,25 +184,33 @@ python -m pytest -v
 ## Project structure
 
 ```
-src/
+configs/
+  thresholds.yaml        confidence thresholds and the article distance limit
+scripts/
   inspect_data.py        download the dataset and print class counts
   prepare_data.py        keep English tickets, remove duplicates and short tickets
   train_baseline.py      first baseline on one 80/20 split, saves models
   evaluate.py            5-fold cross-validation and confusion matrices
   compare_embeddings.py  TF-IDF vs sentence embeddings
-  kb_articles.py         the 15 synthetic knowledge base articles
   build_kb.py            build the ChromaDB collection
-  retrieve.py            retrieve the top k articles for a ticket
   eval_retrieval.py      hit rate on hand-written test tickets
+  eval_workflow.py       where each ticket ends up, plus article accuracy
+  measure_distances.py   article distances for matching and non-matching tickets
+  measure_margins.py     gap between the top two articles
   threshold_curve.py     confidence thresholds and held-out check
   train_final.py         train the final TF-IDF models on all data
-  triage.py              triage function: labels, confidence, escalation, articles
   predict_test.py        try the saved models on example tickets
-app/
-  main.py                FastAPI app with the /triage endpoint
-tests/
-  test_triage.py         pytest tests
+src/triageiq/
+  paths.py               project folder locations
+  config.py              loads and checks configs/thresholds.yaml
+  triage.py              labels, confidence, escalation flags, suggested articles
+  api/main.py            FastAPI app with the /triage endpoint
+  retrieval/             knowledge base articles and retrieve()
+  workflow/graph.py      LangGraph workflow with human approval
+  evaluation/            sample tickets used by the evals and tests
+tests/                   pytest tests
 docs/                    confusion matrix images
+DECISIONS.md             why each design choice was made
 results.txt              log of measured results
 ```
 
@@ -211,24 +221,25 @@ Developed and tested on Python 3.14 on Windows, using [uv](https://docs.astral.s
 ```
 uv venv
 .venv\Scripts\Activate.ps1
+uv pip install -e .
 uv pip install -r requirements.txt
 ```
 
 Run in this order:
 
 ```
-python src/inspect_data.py
-python src/prepare_data.py
-python src/train_baseline.py
-python src/evaluate.py
-python src/compare_embeddings.py
-python src/build_kb.py
-python src/eval_retrieval.py
-python src/threshold_curve.py
-python src/train_final.py
-python src/triage.py
+python scripts/inspect_data.py
+python scripts/prepare_data.py
+python scripts/train_baseline.py
+python scripts/evaluate.py
+python scripts/compare_embeddings.py
+python scripts/build_kb.py
+python scripts/eval_retrieval.py
+python scripts/threshold_curve.py
+python scripts/train_final.py
+python -m triageiq.triage
 python -m pytest -v
-python -m uvicorn app.main:app --reload
+python -m uvicorn triageiq.api.main:app --reload
 ```
 
 The first run downloads the dataset and the embedding model (about 90 MB). The `data/`, `models/` and `chroma_db/` folders are created locally and are not stored in the repo, so `train_final.py` must be run before the API or the tests.

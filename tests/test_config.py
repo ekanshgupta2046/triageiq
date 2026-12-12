@@ -1,5 +1,5 @@
 import pytest
-from config import load_thresholds
+from triageiq.config import load_thresholds
 
 def test_thresholds_file_loads():
     cfg = load_thresholds()

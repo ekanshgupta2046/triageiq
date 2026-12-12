@@ -4,7 +4,7 @@ import pytest
 if not os.path.exists("models/queue_final.joblib"):
     pytest.skip("models not trained yet, run src/train_final.py first", allow_module_level=True)
 
-import workflow
+from triageiq.workflow import graph as workflow
 
 
 def make_triage(distance=0.2, type_name="Incident", type_auto=True, queue_auto=True):

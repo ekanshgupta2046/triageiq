@@ -1,6 +1,6 @@
-from retrieve import retrieve
+from triageiq.retrieval.retrieve import retrieve
 from eval_retrieval import tests
-from sample_tickets import UNRELATED,HARD_NEGATIVES,FORMAL_MATCHING,FORMAL_NEGATIVES
+from triageiq.evaluation.sample_tickets import UNRELATED,HARD_NEGATIVES,FORMAL_MATCHING,FORMAL_NEGATIVES
 
 matching = sorted(round(retrieve(text, k=1)[0]["distance"], 3) for text, expected in tests)
 unrelated = sorted(round(retrieve(text, k=1)[0]["distance"], 3) for text in UNRELATED)

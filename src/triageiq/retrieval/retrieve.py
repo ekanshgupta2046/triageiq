@@ -1,7 +1,7 @@
 import chromadb
 from chromadb.utils import embedding_functions
-
-client = chromadb.PersistentClient(path="chroma_db")
+from triageiq.paths import CHROMA_DIR
+client = chromadb.PersistentClient(path=str(CHROMA_DIR))
 ef = embedding_functions.SentenceTransformerEmbeddingFunction(model_name="all-MiniLM-L6-v2")
 collection = client.get_collection(name="support_kb", embedding_function=ef)
 
