@@ -5,7 +5,7 @@ if not os.path.exists("models/queue_final.joblib"):
     pytest.skip("models not trained yet, run src/train_final.py first", allow_module_level=True)
 
 from fastapi.testclient import TestClient
-from triage import triage_ticket
+from triageiq.triage import triage_ticket
 from app.main import app
 
 client = TestClient(app)

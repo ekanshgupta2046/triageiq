@@ -4,7 +4,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import interrupt, Command
 from triageiq.config import load_thresholds
 
-from triage import triage_ticket
+from triageiq.triage import triage_ticket
 from triageiq.retrieval.kb_articles import ARTICLES
 
 ARTICLE_DISTANCE_LIMIT = load_thresholds()["article_distance_limit"]

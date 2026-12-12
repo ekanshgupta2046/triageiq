@@ -1,6 +1,6 @@
 from collections import Counter
 from triageiq.retrieval.retrieve import retrieve
-import workflow
+from triageiq.workflow import graph as workflow
 from eval_retrieval import tests
 from triageiq.evaluation.sample_tickets import UNRELATED, FORMAL_MATCHING, FORMAL_EXPECTED
 
@@ -10,7 +10,8 @@ def outcome(text, thread_id):
         return "waiting_for_approval"
     return result["status"]
 
-
+print("tickets that have a matching article:")
+print(dict(Counter(outcome(text, "match-" + str(i)) for i, (text, expected) in enumerate(tests))))
 print("formal tickets that have a matching article:")
 print(dict(Counter(outcome(text, "formal-" + str(i)) for i, text in enumerate(FORMAL_MATCHING))))
 

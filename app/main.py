@@ -3,7 +3,7 @@ sys.path.append("src")
 
 from fastapi import FastAPI
 from pydantic import BaseModel
-from triage import triage_ticket
+from triageiq.triage import triage_ticket
 
 app = FastAPI(title="TriageIQ")
 
