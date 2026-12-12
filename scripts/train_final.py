@@ -1,4 +1,5 @@
 import os
+from triageiq.paths import DATA_DIR, MODELS_DIR, PROJECT_ROOT
 import pandas as pd
 import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -7,7 +8,7 @@ from sklearn.pipeline import Pipeline
 
 TEXT_COL = "body"
 
-df = pd.read_csv("data/clean.csv")
+df = pd.read_csv(DATA_DIR / "clean.csv")
 os.makedirs("models", exist_ok=True)
 
 for label_col in ["queue", "priority", "type"]:
@@ -21,5 +22,5 @@ for label_col in ["queue", "priority", "type"]:
     ])
     model.fit(df.loc[mask, TEXT_COL], y)
 
-    joblib.dump(model, f"models/{label_col}_final.joblib")
+    joblib.dump(model, MODELS_DIR / f"{label_col}_final.joblib")
     print("saved", label_col)

@@ -1,4 +1,5 @@
 import numpy as np
+from triageiq.paths import DATA_DIR, MODELS_DIR, PROJECT_ROOT
 import pandas as pd
 from sentence_transformers import SentenceTransformer
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
@@ -10,7 +11,7 @@ FEATURES = "tfidf"    # "embed" or "tfidf", use the one that scored better in Bl
 LABEL = "priority"
 TEXT_COL = "body"
 
-df = pd.read_csv("data/clean.csv")
+df = pd.read_csv(DATA_DIR / "clean.csv")
 counts = df[LABEL].value_counts()
 data = df[df[LABEL].isin(counts[counts >= 10].index)].reset_index(drop=True)
 y = data[LABEL]

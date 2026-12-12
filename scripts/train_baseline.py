@@ -1,4 +1,5 @@
 import os
+from triageiq.paths import DATA_DIR, MODELS_DIR, PROJECT_ROOT
 import pandas as pd
 import joblib
 from sklearn.model_selection import train_test_split
@@ -7,7 +8,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.metrics import classification_report, f1_score, accuracy_score
 
-df = pd.read_csv("data/clean.csv")
+df = pd.read_csv(DATA_DIR / "clean.csv")
 TEXT_COL = "body"
 
 os.makedirs("models", exist_ok=True)
@@ -46,10 +47,10 @@ def train_one(label_col):
     print("macro F1:", round(macro_f1, 4))
     print(classification_report(y_test, preds))
 
-    with open("results.txt", "a") as f:
+    with open(PROJECT_ROOT / "results.txt", "a") as f:
         f.write(f"{label_col} | train {len(X_train)} | test {len(X_test)} | acc {acc:.4f} | macro F1 {macro_f1:.4f}\n")
 
-    joblib.dump(model, f"models/{label_col}_model.joblib")
+    joblib.dump(model, MODELS_DIR / f"{label_col}_model.joblib")
 
 
 train_one("queue")

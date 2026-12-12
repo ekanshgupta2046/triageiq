@@ -1,4 +1,5 @@
 import os
+from triageiq.paths import DATA_DIR, MODELS_DIR, PROJECT_ROOT
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
@@ -9,7 +10,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from sklearn.metrics import ConfusionMatrixDisplay
 
-df = pd.read_csv("data/clean.csv")
+df = pd.read_csv(DATA_DIR / "clean.csv")
 TEXT_COL = "body"
 
 os.makedirs("docs", exist_ok=True)
@@ -42,7 +43,7 @@ def evaluate(label_col):
         f"| macro F1 {f1_scores.mean():.4f} +/- {f1_scores.std():.4f} | majority baseline {majority:.4f}"
     )
     print(line)
-    with open("results.txt", "a") as f:
+    with open(PROJECT_ROOT / "results.txt", "a") as f:
         f.write(line + "\n")
 
     preds = cross_val_predict(make_model(), X, y, cv=skf)

@@ -1,9 +1,10 @@
 import pandas as pd
+from triageiq.paths import DATA_DIR, MODELS_DIR, PROJECT_ROOT
 from langdetect import detect, DetectorFactory
 
 DetectorFactory.seed = 0
 
-df = pd.read_csv("data/raw.csv")
+df = pd.read_csv(DATA_DIR / "raw.csv")
 TEXT_COL = "body"
 
 def safe_detect(text):
@@ -25,4 +26,4 @@ print("rows after cleaning:", len(df))
 print(df["queue"].value_counts())
 print(df["priority"].value_counts())
 
-df.to_csv("data/clean.csv", index=False)
+df.to_csv(DATA_DIR / "clean.csv", index=False)
