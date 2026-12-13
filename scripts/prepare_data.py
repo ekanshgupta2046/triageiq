@@ -1,10 +1,13 @@
 import pandas as pd
 from triageiq.paths import DATA_DIR, MODELS_DIR, PROJECT_ROOT
 from langdetect import detect, DetectorFactory
+from triageiq.data.labels import check_labels
 
 DetectorFactory.seed = 0
 
 df = pd.read_csv(DATA_DIR / "raw.csv")
+for label_col in ["queue", "priority", "type"]:
+    check_labels(df, label_col)
 TEXT_COL = "body"
 
 def safe_detect(text):

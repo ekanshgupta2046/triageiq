@@ -24,6 +24,9 @@ Revisit: whenever the embedding model or the knowledge base changes, because dis
 Retrieval passed 15 of 15 on a 15-article knowledge base, so that test cannot tell embedding models apart.
 Revisit: once the knowledge base is larger and a labelled retrieval test set exists, compare MiniLM against larger models on hit rate, ranking quality and speed.
 
+## Missing labels were checked, none found
+The raw data has no missing values in type, queue or priority, so no tickets are lost to label filtering. The tickets removed during cleaning (1,000 down to 719) come from the language, duplicate and length filters. Revisit when a second dataset is added, since it may have missing labels.
+
 ## Distance limit does not catch wrong-but-close articles
 The formal locked-out ticket gets kb002 (distance 0.303) instead of kb003 (0.352), a gap of 0.049.
 A top-two margin rule did not separate cases cleanly on 19 tickets: one correct ticket had a gap of 0.011. With only one wrong example, any cut-off would be a guess.
