@@ -41,3 +41,17 @@ Revisit: once real approval and override data exists.
 - A ticket can finish as auto_resolved while its queue still says "needs human review", because the type check and the queue check are separate. Decide whether auto-resolve should also require a confident queue.
 - Approval decisions are read as true or false by truthiness, so any non-empty value counts as approval. Validate the decision value before approvals are accepted over an API.
 - The distance check appears in both the router and the escalate step, so the reason text can drift from the rule if one changes. Consider one shared check.
+
+## Reproducible cleaning
+
+`langdetect` is seeded (`DetectorFactory.seed = 0`). Re-running `scripts/prepare_data.py` twice gave a `clean.csv` identical to the previous one. It has 719 rows: 280 German and 1 French tickets are removed from 1,000, and the duplicate and length filters remove none.
+
+## Frozen split with near-duplicates removed
+
+- Stratified on queue, seed 42, 70/15/15: train 503, val 108, test 108.
+- Many tickets are reworded copies of each other. A copy in val or test of a training ticket leaks the answer and inflates scores.
+- Removed val tickets with MiniLM cosine similarity of 0.92 or more to a train ticket, and test tickets with the same similarity to a train or kept val ticket.
+- Result: train 503, val 74 (34 removed), test 64 (44 removed).
+- Checked six matched pairs by reading them, spread from 0.925 to 0.993. All were the same ticket reworded. The threshold was chosen on the text, not on model scores.
+- Limits: MiniLM reads only about the first 256 tokens. Copies scoring below 0.92 may remain. Copies within the same split are not removed.
+- Val and test are small, so one ticket moves a score by about 1.5 points.
