@@ -55,3 +55,13 @@ Revisit: once real approval and override data exists.
 - Checked six matched pairs by reading them, spread from 0.925 to 0.993. All were the same ticket reworded. The threshold was chosen on the text, not on model scores.
 - Limits: MiniLM reads only about the first 256 tokens. Copies scoring below 0.92 may remain. Copies within the same split are not removed.
 - Val and test are small, so one ticket moves a score by about 1.5 points.
+
+## Baseline on the frozen split
+
+- TF-IDF and logistic regression, trained on 503 tickets, scored on 74 val tickets.
+- queue: accuracy 0.338, macro F1 0.342 (majority baseline 0.338).
+- priority: accuracy 0.473, macro F1 0.441 (majority baseline 0.324).
+- type: accuracy 0.703, macro F1 0.691 (majority baseline 0.338).
+- The same models on the 34 removed val copies: queue 0.882, priority 0.971, type 0.941.
+- Earlier cross-validation scores (queue 0.593, priority 0.619, type 0.815) included copies and overstated performance on unseen tickets.
+- Queue is not accurate enough for automatic routing yet.
