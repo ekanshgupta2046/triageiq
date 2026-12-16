@@ -5,15 +5,19 @@ Each entry: what was chosen, what was rejected, and the evidence.
 ## Classifier: TF-IDF + Logistic Regression
 Rejected: MiniLM embeddings with a linear classifier.
 Evidence: on 719 tickets, TF-IDF scored higher on all three labels, and it is faster and easier to explain.
+Caveat: this comparison used cross-validation before near-duplicates were removed, so it has not been confirmed on the frozen split.
 Revisit: when a larger ticket dataset is added, since embedding and transformer models often gain more from extra data.
 
 ## Thresholds live in configs/thresholds.yaml
 Rejected: constants inside the code.
 Reason: a threshold only fits one model, one dataset and one embedding model. When any of them change, the number must be re-chosen, so it must be easy to edit. Tests check that the code reads the yaml, so a hardcoded number cannot sneak back in.
 
-## Queue 0.22, type 0.48, priority never automated
-Chosen on held-out data from a threshold table, one threshold per label because the labels have different numbers of classes.
-Priority accuracy never reached the safe level, so a human always reviews it.
+## Type 0.49, queue and priority never automated
+Chosen on the 74 val tickets of the frozen split. Target: 90% accuracy on at least 20 tickets.
+Type at 0.49 covers 25 tickets with 92.0% accuracy. The 95% lower bound is 75.0%, so the value is provisional.
+Queue and priority did not reach the target, so they are null in the yaml and never trusted automatically.
+The earlier values (queue 0.22, type 0.48) were chosen on data that contained reworded copies.
+The threshold was chosen and measured on the same val tickets, so 92.0% is likely optimistic. The test set is unused.
 Revisit: after probability calibration is added, and whenever the model or training data changes.
 
 ## Article distance limit 0.60
@@ -33,12 +37,11 @@ A top-two margin rule did not separate cases cleanly on 19 tickets: one correct 
 Next steps: check whether kb002 and kb003 overlap in wording, add hybrid search and reranking, show both candidates to the approver when the gap is small, and choose a margin rule last using a larger labelled set.
 
 ## Approval rules
-Confident Incident or Request tickets finish automatically. Confident Problem tickets escalate. Change tickets and tickets with an unsure type pause for human approval. A rejection ends the ticket as rejected_by_human and is not escalated yet.
+Every drafted reply needs human approval, because the queue prediction cannot be trusted yet. Tickets with an unsure type escalate with a reason. Confident Problem tickets escalate. A rejection ends the ticket as rejected_by_human and is not escalated yet.
 Revisit: once real approval and override data exists.
 
 ## Open questions
 - A rejected ticket goes nowhere. It should probably be routed to a human queue.
-- A ticket can finish as auto_resolved while its queue still says "needs human review", because the type check and the queue check are separate. Decide whether auto-resolve should also require a confident queue.
 - Approval decisions are read as true or false by truthiness, so any non-empty value counts as approval. Validate the decision value before approvals are accepted over an API.
 - The distance check appears in both the router and the escalate step, so the reason text can drift from the rule if one changes. Consider one shared check.
 

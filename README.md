@@ -5,7 +5,7 @@ Agentic IT service desk. Classify, retrieve, resolve, escalate.
 TriageIQ reads an IT support ticket and does three things:
 1. Predicts its **type**, **queue** and **priority**.
 2. Retrieves the most relevant **knowledge base articles** for the fix.
-3. Decides whether the ticket can be routed automatically or must be **escalated to a human** when the model is not confident.
+3. Aims to decide whether the ticket can be routed automatically or must be **escalated to a human** when the model is not confident.
 
 ## How a ticket flows
 
@@ -13,17 +13,17 @@ TriageIQ reads an IT support ticket and does three things:
 flowchart TD
   A["Ticket text"] --> B["classify: predict labels and find closest articles"]
   B -->|"closest article beyond the distance limit"| X["escalate: no close knowledge base article"]
+  B -->|"unsure type"| X1["escalate: unsure ticket type"]
   B -->|"confident Problem type"| X2["escalate: problem ticket needs investigation"]
   B -->|"otherwise"| R["resolve: draft fix from top article, suggest queue"]
-  R -->|"confident Incident or Request"| F["finish: auto_resolved"]
-  R -->|"Change type or unsure type"| P["approval: pause for a human"]
+  R --> P["approval: pause for a human"]
   P -->|"approved"| D1["status: approved"]
   P -->|"rejected"| D2["status: rejected_by_human"]
 ```
 
 Thresholds live in `configs/thresholds.yaml`: the article distance limit and one
-confidence threshold per label. Priority is never automated. Change numbers in the
-yaml, not in code.
+confidence threshold per label. A `null` threshold means that label is never trusted
+automatically. Change numbers in the yaml, not in code.
 
 ## Run the tests
 
@@ -61,19 +61,23 @@ not catch this. Planned fix: better retrieval and a human check when two article
 
 ## Results
 
-All classifier numbers are 5-fold stratified cross-validation (`shuffle=True`, `random_state=42`) on 719 cleaned English tickets. The majority baseline is the score you get by always guessing the most common class.
+Classifier scores are on 74 validation tickets from a frozen split (stratified on queue, seed 42). Training uses 503 tickets. Reworded copies of training tickets were removed from validation and test. The test set has not been used.
 
 ### Classifier: TF-IDF + Logistic Regression
 
-| Task | Classes | CV accuracy | CV macro F1 | Majority baseline |
+| Task | Classes | Accuracy | Macro F1 | Majority baseline |
 |---|---|---|---|---|
-| Type (Incident, Request, Problem, Change) | 4 | 81.5% (+/- 4.3) | 0.804 (+/- 0.049) | 43.8% |
-| Queue (routing team) | 10 | 59.3% (+/- 2.0) | 0.624 (+/- 0.025) | 31.3% |
-| Priority (high, medium, low) | 3 | 61.9% (+/- 2.6) | 0.602 (+/- 0.035) | 41.5% |
+| Type (Incident, Request, Problem, Change) | 4 | 70.3% | 0.691 | 33.8% |
+| Queue (routing team) | 10 | 33.8% | 0.342 | 33.8% |
+| Priority (high, medium, low) | 3 | 47.3% | 0.441 | 32.4% |
 
-Setup: TF-IDF (20,000 features, 1 to 2 grams, English stop words) with Logistic Regression (`class_weight="balanced"`). Classes with fewer than 10 tickets are dropped for each label. An initial single 80/20 split gave similar numbers (queue accuracy 56.9%, priority 62.5%), so the cross-validated results are not a lucky split.
+Setup: TF-IDF (20,000 features, 1 to 2 grams, English stop words) with Logistic Regression (`class_weight="balanced"`). Classes with fewer than 10 tickets are dropped for each label.
+
+The same models score 94.1% (type), 88.2% (queue) and 97.1% (priority) on 34 removed validation copies, which shows how much copies inflate results.
 
 ### TF-IDF vs sentence embeddings (same folds)
+
+These numbers come from 5-fold cross-validation before the copies were removed, so they are inflated and only a rough comparison.
 
 | Task | TF-IDF acc / macro F1 | MiniLM embeddings acc / macro F1 |
 |---|---|---|
@@ -81,22 +85,14 @@ Setup: TF-IDF (20,000 features, 1 to 2 grams, English stop words) with Logistic 
 | Queue | 59.3% / 0.624 | 47.1% / 0.493 |
 | Priority | 61.9% / 0.602 | 47.6% / 0.467 |
 
-TF-IDF won on all three tasks by 8 to 14 points, so the classifier uses TF-IDF. Sentence embeddings are used for knowledge base retrieval, where meaning matters more than exact keywords.
+TF-IDF scored higher on all three tasks, so the classifier uses TF-IDF. Sentence embeddings are used for knowledge base retrieval, where meaning matters more than exact keywords.
 
-Possible reasons for the embedding result (hypotheses, not tested): `all-MiniLM-L6-v2` reads only about 256 word pieces, so long formal emails are truncated; the labels depend on dataset-specific keywords that TF-IDF picks up; and about 575 training rows is little data for 384 dimensions.
+Possible reasons for the embedding result (hypotheses, not tested): `all-MiniLM-L6-v2` reads only about 256 word pieces, so long formal emails are truncated; the labels depend on dataset-specific keywords that TF-IDF picks up; and the training set is small for 384 dimensions.
 
-### Where the classifier makes mistakes
-
-**Type.** Request is almost perfect (98.5% recall) and Change is good (82.3%). The weak spot is Problem vs Incident: 48 incidents were predicted as problems and 54 problems as incidents.
+### Confusion matrices (validation)
 
 ![Type confusion matrix](docs/confusion_type.png)
-
-**Queue.** Billing and Payments is clean (59 of 60) and Service Outages is good (29 of 35). Most errors are in the group Technical Support, IT Support and Product Support, which overlap in meaning. IT Support is the weakest large class (29 of 78 correct, 28 sent to Technical Support). Customer Service acts as a catch-all that absorbs errors from almost every other class.
-
 ![Queue confusion matrix](docs/confusion_queue.png)
-
-**Priority.** Most errors are high vs medium (74 and 75 tickets). High vs low is rarer, which fits priority being an ordered scale based on urgency and tone, not topic.
-
 ![Priority confusion matrix](docs/confusion_priority.png)
 
 ### Retrieval (ChromaDB + all-MiniLM-L6-v2)
@@ -113,33 +109,21 @@ A harder test set (more tickets, little shared vocabulary, some with no matching
 
 ### Confidence-based escalation
 
-The classifier outputs a probability for each class. The highest one is the model's confidence. If it is above a threshold, the ticket is handled automatically; otherwise it goes to a human. Thresholds are **per label**, because a confident prediction looks different with 10 queue classes than with 4 type classes.
+The highest class probability is the model's confidence. Thresholds are **per label** and were chosen on 74 validation tickets, with a target of 90% accuracy on at least 20 tickets.
 
-| Label | Threshold | Auto-handled (held-out half) | Accuracy on auto-handled | Accuracy if everything were handled |
+| Label | Threshold | Tickets above it | Accuracy above it | Accuracy on all 74 |
 |---|---|---|---|---|
-| Queue | 0.22 | 20.6% (74 tickets) | 93.2% (about 85% to 97%) | 59.3% |
-| Type | 0.48 | 51.9% (187 tickets) | 92.5% (about 89% to 96%) | 81.5% |
-| Priority | none | not automated | not applicable | 61.9% |
+| Type | 0.49 | 25 of 74 | 92.0% (95% lower bound 75.0%) | 70.3% |
+| Queue | none | not automated | not applicable | 33.8% |
+| Priority | none | not automated | not applicable | 47.3% |
 
-How the thresholds were chosen: the cross-validated predictions were split in two. On the first half, each threshold was set to the lowest value that reached 90% accuracy on the tickets it handles. The numbers above come from the other half. The ranges reflect the small number of tickets.
+The type threshold is provisional: the sample is small, and it was chosen and measured on the same tickets. Probabilities are not calibrated yet, and the test set has not been used.
 
-Priority is **suggestion only**. No threshold reached 90% accuracy with useful coverage (the only rows above 90% covered about 5.6% of tickets), so a human always confirms priority.
-
-`needs_human` is driven by the queue confidence, because routing is the main action.
-
-Example (short ticket, real output):
-
-```
-I forgot my password and need it reset
-queue: Technical Support (confidence 0.146, below 0.22) -> needs_human: True
-suggested article: kb002 "Reset a forgotten password" (distance 0.3236)
-```
-
-The model is unsure about short tickets and escalates them, but retrieval still suggests the right article, so the human reviewer gets a head start.
+Queue and priority are suggestions only. Because queue is never trusted automatically, `needs_human` is always true.
 
 ## API
 
-Start the server from the project root (run `python src/train_final.py` first so the models exist):
+Start the server from the project root (run `python scripts/train_final.py` first so the models exist):
 
 ```
 python -m uvicorn triageiq.api.main:app --reload
@@ -161,22 +145,20 @@ The response contains `queue`, `type` and `priority` with confidences, the `queu
 python -m pytest -v
 ```
 
-27 tests cover the triage function and API, the retrieval cutoffs, every workflow path
-(auto-resolve, approval, rejection, escalation), the config loader and the paths module.
+38 tests cover the triage function and API, the retrieval cutoffs, the workflow paths (approval, rejection, escalation), the config loader, the frozen split and the paths module.
 
 ## Key findings
 
-1. A simple TF-IDF model beat sentence embeddings on every classification task here. A more complex method is not automatically better on a small dataset.
-2. Ticket type is the easiest label (81.5%). Queue and priority are harder because the queues overlap and priority depends on tone.
-3. Confidence works as a signal: accuracy rises steeply on the tickets the model is sure about, which is what makes escalation possible. On the short example tickets tried, the model was unsure and escalated.
+1. Near-duplicate tickets inflated scores heavily, so they are removed before evaluation.
+2. Type is the only label with a confidence threshold. Queue only matches the majority baseline.
+3. Every drafted reply needs human approval.
 
 ## Limitations
 
 - Small dataset: 719 tickets after cleaning, and some classes have only 14 to 22 tickets.
 - The training emails are long and formal. Short tickets get low-confidence predictions and mostly escalate.
-- Queue automation covers only about a fifth of tickets, because the queues Technical Support, IT Support and Product Support overlap.
-- Priority is not automated: the model is too weak on it.
-- The thresholds were chosen on cross-validated predictions from the same dataset, so real-world rates may differ.
+- Queue and priority are not accurate enough to automate.
+- Validation is small (74 tickets), so the scores and the type threshold are uncertain.
 - The knowledge base is synthetic (written for this project), not real documentation.
 - Known data issue: the ticket text contains literal `\n` sequences (backslash and n) instead of line breaks, which creates a few junk tokens. Not fixed yet.
 - Results come from one dataset, so they say little about other companies' tickets.
@@ -186,19 +168,21 @@ python -m pytest -v
 ```
 configs/
   thresholds.yaml        confidence thresholds and the article distance limit
+  splits.csv             frozen train, validation and test split
 scripts/
   inspect_data.py        download the dataset and print class counts
   prepare_data.py        keep English tickets, remove duplicates and short tickets
+  make_splits.py         create the frozen split
   train_baseline.py      first baseline on one 80/20 split, saves models
-  evaluate.py            5-fold cross-validation and confusion matrices
+  train_final.py         train the TF-IDF models on the train split
+  evaluate.py            validation scores and confusion matrices
   compare_embeddings.py  TF-IDF vs sentence embeddings
   build_kb.py            build the ChromaDB collection
   eval_retrieval.py      hit rate on hand-written test tickets
   eval_workflow.py       where each ticket ends up, plus article accuracy
   measure_distances.py   article distances for matching and non-matching tickets
   measure_margins.py     gap between the top two articles
-  threshold_curve.py     confidence thresholds and held-out check
-  train_final.py         train the final TF-IDF models on all data
+  threshold_curve.py     confidence thresholds from validation data
   predict_test.py        try the saved models on example tickets
 src/triageiq/
   paths.py               project folder locations
@@ -230,13 +214,12 @@ Run in this order:
 ```
 python scripts/inspect_data.py
 python scripts/prepare_data.py
-python scripts/train_baseline.py
+python scripts/train_final.py
 python scripts/evaluate.py
 python scripts/compare_embeddings.py
 python scripts/build_kb.py
 python scripts/eval_retrieval.py
-python scripts/threshold_curve.py
-python scripts/train_final.py
+python scripts/threshold_curve.py type
 python -m triageiq.triage
 python -m pytest -v
 python -m uvicorn triageiq.api.main:app --reload
@@ -262,5 +245,5 @@ duplicates and very short tickets, 719 tickets used.
 - [x] FastAPI endpoint and pytest tests
 - [ ] Harder retrieval test set, including tickets with no matching article
 - [ ] Merge or rework the overlapping queues to raise queue coverage
-- [ ] LangGraph workflow with triage, resolver and escalation agents and human approval
+- [x] LangGraph workflow with human approval
 - [ ] ServiceNow REST API integration
