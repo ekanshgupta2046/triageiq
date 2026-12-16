@@ -21,7 +21,7 @@ def triage_ticket(text):
     priority, priority_conf = predict_label(priority_model, text)
     ticket_type, type_conf = predict_label(type_model, text)
 
-    queue_auto = queue_conf >= THRESHOLDS["queue"]
+    queue_auto = THRESHOLDS["queue"] is not None and queue_conf >= THRESHOLDS["queue"]
     type_auto = type_conf >= THRESHOLDS["type"]
 
     return {

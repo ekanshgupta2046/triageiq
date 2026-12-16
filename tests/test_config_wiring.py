@@ -22,3 +22,8 @@ def test_zero_thresholds_allow_auto_handling(monkeypatch):
     monkeypatch.setitem(triage.THRESHOLDS, "type", 0.0)
     r = triage.triage_ticket("I was charged twice for my last invoice")
     assert not r["needs_human"]
+
+def test_null_threshold_never_auto_handles(monkeypatch):
+    monkeypatch.setitem(triage.THRESHOLDS, "queue", None)
+    r = triage.triage_ticket("I was charged twice for my last invoice")
+    assert not r["queue_auto"]

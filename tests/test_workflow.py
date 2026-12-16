@@ -35,20 +35,15 @@ def test_close_article_goes_to_resolve():
     assert workflow.route_after_classify(state) == "resolve"
 
 
-def test_confident_incident_finishes_without_human():
-    state = {"triage": make_triage(type_name="Incident")}
-    assert workflow.route_after_resolve(state) == "finish"
+def test_unsure_type_escalates():
+    state = {"triage": make_triage(type_auto=False)}
+    assert workflow.route_after_classify(state) == "escalate"
 
 
-def test_change_ticket_needs_approval():
-    state = {"triage": make_triage(type_name="Change")}
-    assert workflow.route_after_resolve(state) == "approval"
-
-
-def test_unsure_type_needs_approval():
-    state = {"triage": make_triage(type_name="Incident", type_auto=False)}
-    assert workflow.route_after_resolve(state) == "approval"
-
+def test_confident_incident_still_needs_approval(monkeypatch):
+    monkeypatch.setattr(workflow, "triage_ticket", lambda text: make_triage(queue_auto=False))
+    result = workflow.run_ticket("vpn keeps dropping", "test-incident")
+    assert "__interrupt__" in result
 
 def test_pause_and_resume_with_approval(monkeypatch):
     monkeypatch.setattr(workflow, "triage_ticket", lambda text: make_triage(type_name="Change"))

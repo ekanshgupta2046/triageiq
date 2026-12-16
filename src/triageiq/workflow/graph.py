@@ -32,6 +32,8 @@ def route_after_classify(state):
     best = t["suggested_articles"][0]
     if best["distance"] > ARTICLE_DISTANCE_LIMIT:
         return "escalate"
+    if not t["type_auto"]:
+        return "escalate"
     if t["type_auto"] and t["type"] == "Problem":
         return "escalate"
     return "resolve"
@@ -51,16 +53,6 @@ def resolve_node(state):
     return {"resolution": resolution, "queue_assignment": queue_assignment}
 
 
-def route_after_resolve(state):
-    t = state["triage"]
-    if t["type_auto"] and t["type"] in ("Incident", "Request"):
-        return "finish"
-    return "approval"
-
-
-def finish_node(state):
-    return {"status": "auto_resolved"}
-
 
 def approval_node(state):
     decision = interrupt({
@@ -77,6 +69,8 @@ def escalate_node(state):
     t = state["triage"]
     best = t["suggested_articles"][0]
     reasons = []
+    if not t["type_auto"]:
+        reasons.append("ticket type is not confident")
     if best["distance"] > ARTICLE_DISTANCE_LIMIT:
         reasons.append("no close knowledge base article")
     if t["type_auto"] and t["type"] == "Problem":
@@ -87,14 +81,12 @@ def escalate_node(state):
 builder = StateGraph(TicketState)
 builder.add_node("classify", classify_node)
 builder.add_node("resolve", resolve_node)
-builder.add_node("finish", finish_node)
 builder.add_node("approval", approval_node)
 builder.add_node("escalate", escalate_node)
+builder.add_edge("resolve", "approval")
 
 builder.add_edge(START, "classify")
 builder.add_conditional_edges("classify", route_after_classify, {"resolve": "resolve", "escalate": "escalate"})
-builder.add_conditional_edges("resolve", route_after_resolve, {"finish": "finish", "approval": "approval"})
-builder.add_edge("finish", END)
 builder.add_edge("approval", END)
 builder.add_edge("escalate", END)
 
