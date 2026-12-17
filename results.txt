@@ -18,3 +18,17 @@ golden article | top1 24/27 | top3 26/27
 golden no article | correctly over distance limit 87/98
 golden workflow | drafted 0 | escalated 125 | wrong article in draft 0
 golden type above threshold | 1 tickets | accuracy 0.0000
+compare queue | old only | train 503 | val | accuracy 0.3378 | macro F1 0.3424 | majority 0.3378
+compare queue | old only | train 503 | golden | accuracy 0.2800 | macro F1 0.2536 | majority 0.0960
+compare queue | old + new | train 12397 | val | accuracy 0.3108 | macro F1 0.3422 | majority 0.3378
+compare queue | old + new | train 12397 | golden | accuracy 0.3840 | macro F1 0.3244 | majority 0.0960
+compare type | old only | train 503 | val | accuracy 0.7027 | macro F1 0.6913 | majority 0.3378
+compare type | old only | train 503 | golden | accuracy 0.4640 | macro F1 0.2306 | majority 0.3760
+compare type | old + new | train 12397 | val | accuracy 0.7432 | macro F1 0.7316 | majority 0.3378
+compare type | old + new | train 12397 | golden | accuracy 0.3600 | macro F1 0.2987 | majority 0.3760
+compare priority | old only | train 503 | val | accuracy 0.4730 | macro F1 0.4414 | majority 0.3243
+compare priority | old only | train 503 | golden | accuracy 0.2800 | macro F1 0.2467 | majority 0.3280
+compare priority | old + new | train 12397 | val | accuracy 0.4459 | macro F1 0.4303 | majority 0.3243
+compare priority | old + new | train 12397 | golden | accuracy 0.3200 | macro F1 0.3224 | majority 0.3280
+compare type | old + new without Problem | train 9904 | val | accuracy 0.7027 | macro F1 0.7184 | majority 0.3378
+compare type | old + new without Problem | train 9904 | golden | accuracy 0.5120 | macro F1 0.3307 | majority 0.3760
