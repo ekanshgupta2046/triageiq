@@ -9,3 +9,12 @@ type | TF-IDF: acc 0.8151, F1 0.8039 | Embeddings: acc 0.7330, F1 0.7306
 queue | TF-IDF val (74 tickets) | accuracy 0.3378 | macro F1 0.3424 | majority baseline 0.3378
 priority | TF-IDF val (74 tickets) | accuracy 0.4730 | macro F1 0.4414 | majority baseline 0.3243
 type | TF-IDF val (74 tickets) | accuracy 0.7027 | macro F1 0.6913 | majority baseline 0.3378
+golden | 125 tickets | near-copies of training tickets: 0 []
+golden queue | accuracy 0.2800 | macro F1 0.2536
+golden type | accuracy 0.4640 | macro F1 0.2306
+golden priority | accuracy 0.2800 | macro F1 0.2467
+golden queue lenient | accuracy 0.3360
+golden article | top1 24/27 | top3 26/27
+golden no article | correctly over distance limit 87/98
+golden workflow | drafted 0 | escalated 125 | wrong article in draft 0
+golden type above threshold | 1 tickets | accuracy 0.0000
