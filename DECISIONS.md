@@ -68,3 +68,38 @@ Revisit: once real approval and override data exists.
 - The same models on the 34 removed val copies: queue 0.882, priority 0.971, type 0.941.
 - Earlier cross-validation scores (queue 0.593, priority 0.619, type 0.815) included copies and overstated performance on unseen tickets.
 - Queue is not accurate enough for automatic routing yet.
+
+## Second dataset
+
+`Tobi-Bueck/customer-support-tickets`, licence CC BY-NC 4.0 (non-commercial). 11,894 English rows after cleaning and removing near-copies of val, test and golden tickets. Only labels that pass an audit are used for training. All three audits are rough screens on small samples. The original dataset's labels have not been audited in the same way.
+
+## Dataset2 type: Incident and Request only
+
+80 tickets, 20 per type. An LLM labelled them without seeing the existing labels. 38 were checked: 28 disagreements and 10 random agreements (9 of 10 matched). A type is kept at 80% agreement or more.
+
+- Incident 20/20, keep
+- Request 20/20, keep
+- Change 9/20, drop
+- Problem 2/20, drop
+
+AI help in the checks: a second AI filled the check labels and I reviewed them. This is not an independent human check, so treat the results as AI-assisted.
+
+
+## Dataset2 queue: not used
+
+100 tickets, 10 per original queue, labelled blind by an LLM using the label guide. Checked all 80 disagreements and 10 random agreements (9 of 10 matched). A queue passes at 8/10. None passed.
+
+- Billing and Payments 6, Technical Support 6
+- IT Support 3
+- General Inquiry 2, Service Outages and Maintenance 2
+- Human Resources 1, Product Support 1
+- Customer Service 0, Returns and Exchanges 0, Sales and Pre-Sales 0
+
+Adding Dataset2 queue labels had raised golden accuracy from 28.0% to 38.4% (val fell from 33.8% to 31.1%). The labels are still excluded because they failed the audit.
+
+AI help in the checks: a second AI filled the check labels and I reviewed them. This is not an independent human check, so treat the results as AI-assisted.
+
+
+## Dataset2 priority: not used
+
+50 tickets audited. 15 matched the final decisions, about chance level for three classes. Limit: the adjudication step was not blind.
