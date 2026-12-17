@@ -74,3 +74,21 @@ def drop_near_duplicates(df, splits, embed=embed_texts, threshold=DUPLICATE_THRE
         similarity = vectors[rows] @ vectors[others].T
         keep[rows] = similarity.max(axis=1) < threshold
     return splits[keep]
+
+def load_extra_tickets(path=DATA_DIR / "raw" / "dataset2.csv"):
+    df = pd.read_csv(path)
+    df = df[df["language"] == "en"]
+    df = df.dropna(subset=[TEXT_COL, "queue", "priority", "type"])
+    df[TEXT_COL] = df[TEXT_COL].astype(str).str.strip()
+    df = df[df[TEXT_COL].str.len() > 20]
+    df = df.drop_duplicates(subset=[TEXT_COL])
+    return add_ids(df)
+
+
+def drop_copies_of(df, texts, embed=embed_texts, threshold=DUPLICATE_THRESHOLD):
+    vectors = np.array(embed(list(df[TEXT_COL])))
+    vectors = vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
+    others = np.array(embed(list(texts)))
+    others = others / np.linalg.norm(others, axis=1, keepdims=True)
+    similarity = vectors @ others.T
+    return df[similarity.max(axis=1) < threshold]

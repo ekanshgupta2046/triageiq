@@ -1,6 +1,6 @@
 import pandas as pd
 import pytest
-from triageiq.data.splits import add_ids, drop_rare_classes, load_split, make_splits, save_splits, drop_near_duplicates
+from triageiq.data.splits import add_ids, drop_rare_classes, load_split, make_splits, save_splits, drop_near_duplicates,drop_copies_of
 
 def make_df(bodies, queues):
     return pd.DataFrame({
@@ -66,3 +66,9 @@ def test_near_duplicates_are_removed_from_val_and_test():
     vectors = {"a": [1, 0], "b": [1, 0.01], "c": [0, 1], "d": [1, 0.02]}
     result = drop_near_duplicates(df, splits, embed=lambda texts: [vectors[t] for t in texts])
     assert list(result["split"]) == ["train", "test"]
+
+def test_drop_copies_of_removes_close_rows():
+    df = pd.DataFrame({"body": ["same ticket", "different ticket"]})
+    vectors = {"same ticket": [1.0, 0.0], "different ticket": [0.0, 1.0], "held out": [1.0, 0.0]}
+    kept = drop_copies_of(df, ["held out"], embed=lambda texts: [vectors[t] for t in texts])
+    assert list(kept["body"]) == ["different ticket"]
