@@ -4,7 +4,7 @@ from triageiq.data.splits import load_split, load_tickets
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
-from sklearn.metrics import accuracy_score, f1_score
+from sklearn.metrics import accuracy_score, f1_score, classification_report
 
 TEXT_COL = "body"
 
@@ -39,6 +39,8 @@ def compare(label_col, name, train_data):
             f"compare {label_col} | {name} | train {len(train_data)} | {set_name} "
             f"| accuracy {acc:.4f} | macro F1 {f1:.4f} | majority {majority:.4f}"
         )
+        if label_col == "type":
+            report(classification_report(y, preds, zero_division=0))
 
 
 both = pd.concat([train, extra])
@@ -46,4 +48,5 @@ for label_col in ["queue", "type", "priority"]:
     compare(label_col, "old only", train)
     compare(label_col, "old + new", both)
 
-compare("type", "old + new without Problem", pd.concat([train, extra[extra["type"] != "Problem"]]))
+type_extra = extra[extra["type"].isin(["Incident", "Request"])]
+compare("type", "old + new Incident and Request", pd.concat([train, type_extra]))
