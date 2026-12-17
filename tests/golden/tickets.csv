@@ -1,0 +1,126 @@
+id,text,queue,queue_alt,type,priority,article_id
+g001,"vpn keeps dropping every time im on a video call!! 3rd time today, client thinks im hanging up on them",IT Support,,Incident,high,kb001
+g002,"cant get into my work laptop, forgot the password after the weekend. pls help i have a meeting at 10",IT Support,,Request,high,kb002
+g003,"Hello, I checked my bank statement today and my subscription for this month has been taken twice. I only have one account. Can you look into it and return the extra amount?",Billing and Payments,,Request,high,kb004
+g004,printer on 2nd floor is just not printing. shows ready but nothing comes out. whole team is stuck,IT Support,,Incident,high,kb013
+g005,got a mail saying my account will be closed in 24 hrs unless i enter my password on some link. looks fishy. i didnt click it.. i think,IT Support,,Incident,high,kb010
+g006,"your website is DOWN. nobody here can open it, we are losing orders every minute. what is going on??",Service Outages and Maintenance,Technical Support,Incident,high,kb014
+g007,"Dear Team, the monitor I received last week arrived with a crack across the lower half of the screen. I have kept the original packaging. I would like to send it back and receive a replacement. Kindly let me know the steps to follow.",Returns and Exchanges,,Request,medium,none
+g008,"Good afternoon. We are considering your product for our organisation and need approximately 50 user licences. Could you please share the pricing, any volume discount and the features included before we take this to our finance team?",Sales and Pre-Sales,,Request,low,none
+g009,"my salary slip this month is wrong, the amount is way less than usual and nobody told me why. can someone check",Human Resources,,Incident,high,none
+g010,"hi, just wanted to know what time your office opens and closes, and are you open on saturdays?",General Inquiry,Customer Service,Request,low,none
+g011,"app crashes the second i open it. started right after yesterdays update. reinstalled twice, same thing. so annoying",IT Support,Product Support,Incident,high,kb008
+g012,"Hi, I have joined the design team recently and need the design software installed on my system with a licence. My manager has approved it. When can this be done?",IT Support,,Request,medium,kb015
+g013,export button gives me an empty file. every. single. time. i have a report due today and this is so frustrating,Product Support,Technical Support,Incident,high,none
+g014,"i changed my personal email, how do i update it on my account? old one i dont use anymore",Customer Service,,Request,low,none
+g015,"Dear Support, for the past week our API calls have been failing several times a day with no clear pattern. This happens frequently and is affecting our customers. We have checked our own logs and found nothing. Please investigate the root cause at the earliest.",Technical Support,,Problem,high,none
+g016,"Hello Team, we are planning to upgrade our production database server next weekend. Please review the change window and confirm the steps and the rollback plan with us before Thursday.",Technical Support,IT Support,Change,medium,none
+g017,"laptop has become sooo slow since last week, takes 10 mins just to start. i cant work like this",IT Support,,Incident,high,kb012
+g018,"cant open the team shared folder, says access denied. it was working fine on friday",IT Support,,Incident,high,kb006
+g019,I raised a complaint two weeks ago and nobody has even replied. This is really disappointing. Is anyone actually reading these?,Customer Service,,Request,medium,none
+g020,how do i turn on the two step login thing? IT mail said everyone has to do it,IT Support,,Request,low,kb011
+g021,"It is so frustrating, my laptop battery always gets discharged so fast. I charge it fully and within an hour it is dying again. This happens almost every day.",IT Support,,Incident,medium,none
+g022,office wifi says connected but no internet. phone works tho,IT Support,,Incident,medium,kb007
+g023,locked out after too many login tries. can you unlock me?,IT Support,,Incident,high,kb003
+g024,is my account still active? havent logged in for months,Customer Service,,Request,low,none
+g025,new phone number. where do i update it?,Customer Service,,Request,low,none
+g026,order stuck on processing for 6 days. no tracking??,Customer Service,,Request,medium,none
+g027,you promised a callback yesterday. any update?,Customer Service,,Request,medium,none
+g028,my profile name is spelt wrong. please fix,Customer Service,,Request,low,none
+g029,want to close my account after this billing period. how?,Customer Service,,Request,low,none
+g030,service isnt what signup promised. who can review this?,Customer Service,,Request,medium,none
+g031,hello?? 3 messages and still no delivery update,Customer Service,,Request,medium,none
+g032,need a copy of my order confirmation email pls,Customer Service,,Request,low,none
+g033,profile says verified but email says pending. which is it?,Customer Service,,Incident,medium,none
+g034,webhook calls now return 502. started today,Technical Support,,Incident,high,none
+g035,nightly sync has dropped fields 4 nights in a row. find cause,Technical Support,,Problem,high,none
+g036,API integration broke after credential rotation. why?,Technical Support,,Incident,high,none
+g037,reporting API keeps timing out for customer accounts,Technical Support,,Incident,high,none
+g038,need a migration and rollback plan for next month,Technical Support,IT Support,Change,medium,none
+g039,large file upload returns blank response. small files work,Technical Support,,Incident,medium,none
+g040,duplicate invoices keep appearing through our integration,Technical Support,Billing and Payments,Incident,high,none
+g041,SAML login fails. direct login still works,Technical Support,,Incident,medium,none
+g042,"upload limit says 10 MB, docs say 25 MB. please check",Technical Support,Customer Service,Incident,medium,none
+g043,planning production integration update. need supported steps,Technical Support,,Change,medium,none
+g044,how do i export a report as PDF?,Product Support,,Request,low,none
+g045,calendar forgets my filters when i come back,Product Support,,Incident,medium,none
+g046,can subtasks appear under parent tasks on the board?,Product Support,,Request,low,none
+g047,"After the latest release, the “duplicate project” action copies the title but not the project members. Is that expected?",Product Support,,Incident,medium,none
+g048,I am new to the analytics module. Is there a way to compare this month with the same month last year?,Product Support,,Request,low,none
+g049,"The mobile app displays the save icon, but tapping it does not save my draft. Other actions in the screen work.",Product Support,,Incident,medium,none
+g050,Could you explain how role-based permissions interact with read-only dashboards? We are configuring access for a new team.,Product Support,,Request,low,none
+g051,"Every time I sort the product list by date, the page jumps back to the first page and the sort order disappears.",Product Support,,Incident,medium,none
+g052,The new chart builder has been showing the wrong legend labels since version 4.2. We can reproduce it with three different datasets.,Product Support,,Incident,medium,none
+g053,Please share the recommended way to create a reusable template for projects that use the same set of fields.,Product Support,,Request,low,none
+g054,"I tried the keyboard shortcut shown in the help panel, but it opens the browser search instead of the in-app command palette.",Product Support,,Incident,low,none
+g055,My card was charged but the checkout page said payment failed. I do not want to try again until you confirm whether the order went through.,Billing and Payments,,Incident,high,none
+g056,Please send an itemised invoice for the renewal paid on 3 December. The receipt only shows the total.,Billing and Payments,,Request,low,none
+g057,The tax amount on this month’s invoice is different from the rate shown in our billing profile. Can you review the calculation?,Billing and Payments,,Incident,medium,none
+g058,I need to replace the expired card on our subscription before the next renewal date. Where can I do that?,Billing and Payments,,Request,low,none
+g059,"We cancelled the add-on last month, but it is still appearing as a separate line on the latest invoice.",Billing and Payments,,Incident,medium,none
+g060,There are two identical pending transactions on my statement for the same order. Please check whether both will settle.,Billing and Payments,,Incident,high,kb004
+g061,"Could you explain the difference between the monthly and annual billing options, including when the annual charge is collected?",Billing and Payments,,Request,low,none
+g062,Our finance team needs the invoice issued to the legal entity name rather than the trading name. Please update the billing details.,Billing and Payments,,Request,medium,none
+g063,"The refund for the duplicate subscription charge was approved last week, but it has not appeared on the original payment method.",Billing and Payments,,Incident,medium,kb004
+g064,We are disputing a late-payment fee because the payment was submitted before the due date. Please review the transaction timestamps.,Billing and Payments,,Request,medium,none
+g065,I see a small recurring charge that does not appear on any of our active plans. Please identify what it relates to.,Billing and Payments,,Request,high,none
+g066,The shoes are the wrong size. They are unworn and still have the tags attached. Can I exchange them for a larger pair?,Returns and Exchanges,,Request,low,none
+g067,The package arrived with one item missing. I would prefer a replacement rather than a refund.,Returns and Exchanges,,Request,medium,none
+g068,I received a different colour from the one on my order confirmation. Please arrange a return and send the correct colour.,Returns and Exchanges,,Request,medium,none
+g069,The headphones stopped working after two days. I would like to return them under the applicable return policy.,Returns and Exchanges,,Request,medium,kb005
+g070,"Can you provide a prepaid return label? The item is unused, but the parcel did not include one.",Returns and Exchanges,,Request,low,none
+g071,The replacement jacket has arrived with a torn seam as well. Please advise how I can exchange it again.,Returns and Exchanges,,Request,medium,none
+g072,I ordered two sizes to compare and want to send the smaller one back. The larger size is being kept.,Returns and Exchanges,,Request,low,kb005
+g073,"The courier collected my return five days ago, but the tracking page has not updated since collection. Please check its status.",Returns and Exchanges,,Incident,medium,none
+g074,The item is substantially different from the product photos and description. I would like to return it for a refund.,Returns and Exchanges,,Request,medium,kb005
+g075,Please confirm whether the opened packaging affects eligibility for an exchange. The product itself has not been used.,Returns and Exchanges,,Request,low,none
+g076,The replacement part sent for my damaged appliance is the wrong model number. I need the compatible part instead.,Returns and Exchanges,,Request,medium,none
+g077,Do you offer an education discount for a university department purchasing 80 seats?,Sales and Pre-Sales,,Request,low,none
+g078,We are evaluating your platform against two alternatives. Could you arrange a short demonstration for our operations team?,Sales and Pre-Sales,,Request,low,none
+g079,Please quote the cost for 25 licences with onboarding support and a two-year contract.,Sales and Pre-Sales,,Request,medium,none
+g080,Does your enterprise plan support single sign-on and audit log exports? We need to confirm this before procurement.,Sales and Pre-Sales,,Request,low,none
+g081,Our company may expand from 40 to 150 users next quarter. How does pricing change as the number of seats increases?,Sales and Pre-Sales,,Request,low,none
+g082,Can we purchase a one-month pilot before committing to an annual subscription? Please share the available options.,Sales and Pre-Sales,,Request,low,none
+g083,"I am interested in your implementation services. What is included, and how long does a typical deployment take?",Sales and Pre-Sales,,Request,low,none
+g084,"We need a written proposal covering licence fees, support levels and data residency for a potential 300-user deployment.",Sales and Pre-Sales,,Request,medium,none
+g085,Is there a non-profit rate? We are preparing a budget and need an estimate for 12 staff accounts.,Sales and Pre-Sales,,Request,low,none
+g086,Can your product integrate with our existing identity provider and data warehouse? We have not purchased a plan yet.,Sales and Pre-Sales,,Request,low,none
+g087,Please confirm whether the quoted price includes migration assistance or whether that is billed separately.,Sales and Pre-Sales,,Request,low,none
+g088,The customer portal is unavailable for everyone in our region. The status page has not changed yet.,Service Outages and Maintenance,,Incident,high,kb014
+g089,All users are getting a 503 error when opening the hosted dashboard. This started at approximately the same time across our offices.,Service Outages and Maintenance,Technical Support,Incident,high,kb014
+g090,Please notify us of the scheduled maintenance window for the authentication service and the expected customer impact.,Service Outages and Maintenance,,Request,medium,kb014
+g091,Checkout is failing for customers across multiple browsers and networks. Our internal systems are operating normally.,Service Outages and Maintenance,Technical Support,Incident,high,kb014
+g092,We have received reports from several customers that the public API is unreachable. Can you confirm whether there is a service-wide incident?,Service Outages and Maintenance,Technical Support,Incident,high,kb014
+g093,The platform has been intermittently unavailable every afternoon this week. Please investigate the recurring service degradation and its cause.,Service Outages and Maintenance,Technical Support,Problem,high,none
+g094,When will the planned maintenance of the file storage service take place? We need to inform our users in advance.,Service Outages and Maintenance,,Request,low,kb014
+g095,The login service is down for all tenants; users cannot authenticate even with valid credentials.,Service Outages and Maintenance,Technical Support,Incident,high,kb014
+g096,We would like to request a maintenance window on Sunday to apply the platform-wide database upgrade.,Service Outages and Maintenance,Technical Support,Change,medium,none
+g097,"Multiple customers report that notifications are not being delivered. The issue appears to affect all accounts, not just one integration.",Service Outages and Maintenance,Technical Support,Incident,high,kb014
+g098,Is there a public status page where our team can check current incidents and planned maintenance?,Service Outages and Maintenance,,Request,low,kb014
+g099,"I submitted my leave request last week, but the balance has not changed and my manager cannot see the request.",Human Resources,,Incident,medium,none
+g100,Could you provide the employment verification letter required by my bank?,Human Resources,,Request,low,none
+g101,My payslip lists fewer paid leave days than I used. Please check the leave adjustment before payroll closes.,Human Resources,,Incident,high,none
+g102,I need to update the emergency contact details in my employee record. What information do you require?,Human Resources,,Request,low,none
+g103,The new joiner in my team has not received the benefits enrolment instructions. Please resend the onboarding information.,Human Resources,,Request,medium,none
+g104,"I submitted my resignation in the HR portal, but the final working date is incorrect. Please advise how to amend it.",Human Resources,,Request,medium,none
+g105,Several employees in our department have incorrect tax declarations showing in the payroll portal. Please investigate before the next payroll run.,Human Resources,,Incident,high,none
+g106,Can you share the policy for carrying unused annual leave into the next calendar year?,Human Resources,,Request,low,none
+g107,My attendance record shows me absent on a day when I was approved to work remotely. Please correct the record.,Human Resources,,Incident,medium,none
+g108,I would like to apply for parental leave beginning in March. Please let me know the process and required documents.,Human Resources,,Request,low,none
+g109,The salary revision letter in my employee portal belongs to another employee. Please remove access immediately and investigate the data exposure.,Human Resources,IT Support,Incident,high,none
+g110,Where can I find your company’s registered office address?,General Inquiry,,Request,low,none
+g111,Do you have a public holiday calendar available for customers?,General Inquiry,,Request,low,none
+g112,I would like to know which department handles partnership enquiries. I am not asking for a product quote at this stage.,General Inquiry,,Request,low,none
+g113,What is the process for submitting feedback about your website content?,General Inquiry,,Request,low,none
+g114,Can you confirm the languages in which your general customer communications are available?,General Inquiry,,Request,low,none
+g115,I am a journalist preparing an article and would like the correct contact for media enquiries.,General Inquiry,,Request,low,none
+g116,Is your office closed during the regional public holiday next Monday?,General Inquiry,,Request,low,none
+g117,Please direct me to the page that explains your company’s sustainability commitments.,General Inquiry,,Request,low,none
+g118,I found an old brochure on a third-party website. Where can I obtain the latest public company brochure?,General Inquiry,,Request,low,none
+g119,Who should I contact about sponsoring a community event? This is not a sales enquiry.,General Inquiry,,Request,low,none
+g120,Could you clarify whether visitors need to book an appointment before coming to the reception desk?,General Inquiry,,Request,low,none
+g121,"its not working again, please help",General Inquiry,,Incident,low,none
+g122,"getting some error. what do i do??",General Inquiry,,Incident,low,none
+g123,"same issue as last time",General Inquiry,,Incident,low,none
+g124,hi can someone help me with something,General Inquiry,,Request,low,none
+g125,"nothing works today and i cant do any of my work",General Inquiry,,Incident,high,none
