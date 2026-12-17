@@ -32,3 +32,83 @@ compare priority | old + new | train 12397 | val | accuracy 0.4459 | macro F1 0.
 compare priority | old + new | train 12397 | golden | accuracy 0.3200 | macro F1 0.3224 | majority 0.3280
 compare type | old + new without Problem | train 9904 | val | accuracy 0.7027 | macro F1 0.7184 | majority 0.3378
 compare type | old + new without Problem | train 9904 | golden | accuracy 0.5120 | macro F1 0.3307 | majority 0.3760
+compare queue | old only | train 503 | val | accuracy 0.3378 | macro F1 0.3424 | majority 0.3378
+compare queue | old only | train 503 | golden | accuracy 0.2800 | macro F1 0.2536 | majority 0.0960
+compare queue | old + new | train 12397 | val | accuracy 0.3108 | macro F1 0.3422 | majority 0.3378
+compare queue | old + new | train 12397 | golden | accuracy 0.3840 | macro F1 0.3244 | majority 0.0960
+compare type | old only | train 503 | val | accuracy 0.7027 | macro F1 0.6913 | majority 0.3378
+              precision    recall  f1-score   support
+
+      Change       0.67      1.00      0.80         4
+    Incident       0.59      0.96      0.73        25
+     Problem       0.83      0.21      0.33        24
+     Request       0.90      0.90      0.90        21
+
+    accuracy                           0.70        74
+   macro avg       0.75      0.77      0.69        74
+weighted avg       0.76      0.70      0.65        74
+
+compare type | old only | train 503 | golden | accuracy 0.4640 | macro F1 0.2306 | majority 0.3760
+              precision    recall  f1-score   support
+
+      Change       0.00      0.00      0.00         4
+    Incident       0.43      0.91      0.59        47
+     Problem       0.00      0.00      0.00         3
+     Request       0.79      0.21      0.33        71
+
+    accuracy                           0.46       125
+   macro avg       0.31      0.28      0.23       125
+weighted avg       0.61      0.46      0.41       125
+
+compare type | old + new | train 12397 | val | accuracy 0.7432 | macro F1 0.7316 | majority 0.3378
+              precision    recall  f1-score   support
+
+      Change       0.50      1.00      0.67         4
+    Incident       0.66      0.84      0.74        25
+     Problem       0.75      0.50      0.60        24
+     Request       1.00      0.86      0.92        21
+
+    accuracy                           0.74        74
+   macro avg       0.73      0.80      0.73        74
+weighted avg       0.78      0.74      0.74        74
+
+compare type | old + new | train 12397 | golden | accuracy 0.3600 | macro F1 0.2987 | majority 0.3760
+              precision    recall  f1-score   support
+
+      Change       0.22      0.50      0.31         4
+    Incident       0.47      0.62      0.53        47
+     Problem       0.02      0.33      0.05         3
+     Request       1.00      0.18      0.31        71
+
+    accuracy                           0.36       125
+   macro avg       0.43      0.41      0.30       125
+weighted avg       0.75      0.36      0.39       125
+
+compare priority | old only | train 503 | val | accuracy 0.4730 | macro F1 0.4414 | majority 0.3243
+compare priority | old only | train 503 | golden | accuracy 0.2800 | macro F1 0.2467 | majority 0.3280
+compare priority | old + new | train 12397 | val | accuracy 0.4459 | macro F1 0.4303 | majority 0.3243
+compare priority | old + new | train 12397 | golden | accuracy 0.3200 | macro F1 0.3224 | majority 0.3280
+compare type | old + new Incident and Request | train 8626 | val | accuracy 0.6351 | macro F1 0.6160 | majority 0.3378
+              precision    recall  f1-score   support
+
+      Change       0.33      0.75      0.46         4
+    Incident       0.57      0.64      0.60        25
+     Problem       0.59      0.54      0.57        24
+     Request       1.00      0.71      0.83        21
+
+    accuracy                           0.64        74
+   macro avg       0.62      0.66      0.62        74
+weighted avg       0.69      0.64      0.65        74
+
+compare type | old + new Incident and Request | train 8626 | golden | accuracy 0.4800 | macro F1 0.2252 | majority 0.3760
+              precision    recall  f1-score   support
+
+      Change       0.00      0.00      0.00         4
+    Incident       0.42      1.00      0.59        47
+     Problem       0.00      0.00      0.00         3
+     Request       0.93      0.18      0.31        71
+
+    accuracy                           0.48       125
+   macro avg       0.34      0.30      0.23       125
+weighted avg       0.69      0.48      0.40       125
+
