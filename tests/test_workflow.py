@@ -71,3 +71,14 @@ def test_non_boolean_decision_is_not_accepted(monkeypatch):
     assert workflow.graph.get_state(config).next == ("approval",)
     final = workflow.approve("test-bad-decision", True)
     assert final["status"] == "approved"
+
+def test_route_and_reason_agree():
+    for type_name in ["Incident", "Problem"]:
+        for type_auto in [True, False]:
+            for distance in [0.2, 0.99]:
+                state = {"triage": make_triage(distance=distance, type_name=type_name, type_auto=type_auto)}
+                reason = workflow.escalate_node(state)["reason"]
+                if workflow.route_after_classify(state) == "escalate":
+                    assert reason != ""
+                else:
+                    assert reason == ""
