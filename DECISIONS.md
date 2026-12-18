@@ -73,13 +73,13 @@ Earlier cross-validation scores (queue 0.593, priority 0.619, type 0.815) includ
 
 ### Results on the golden set
 
-| Label | Accuracy | Macro F1 |
-|---|---|---|
-| Queue | 0.280 (lenient 0.336) | 0.254 |
-| Type | 0.464 | 0.231 |
-| Priority | 0.280 | 0.247 |
+| Label | Accuracy | Macro F1 | Majority baseline |
+|---|---|---|---|
+| Queue | 0.280 (lenient 0.336) | 0.254 | 0.136 |
+| Type | 0.464 | 0.231 | 0.568 |
+| Priority | 0.280 | 0.247 | 0.416 |
 
-The queue majority baseline is 9.6%. For type, 46.4% is above always predicting Incident (37.6%) but below always predicting Request, the most common golden class (56.8%). Macro F1 is only 0.23 and Request recall is 0.21, so type accuracy alone overstates the model.
+The majority baseline is the score of always predicting the most common golden class: General Inquiry for queue, Request for type and low for priority. Queue is above its baseline. Type and priority are below theirs, and type macro F1 is only 0.23 with Request recall of 0.21. On golden, these models do not beat a constant guess for type or priority.
 
 ## Thresholds and automation
 
@@ -123,7 +123,7 @@ Every drafted reply needs human approval. Tickets with an unsure type escalate w
 
 ## Known limitations
 
-- The models are weak: queue and priority are at or near chance on val, and type is only moderate. The design reflects that, with a human deciding queue and priority.
+- The models are weak: queue and priority are at or near chance on val, and type is only moderate. On golden, type and priority score below a constant guess. The design reflects that, with a human deciding queue and priority.
 - All training data is synthetic or of unknown origin, and the golden set and the audits involved AI assistance. Results show how the system behaves on this kind of data, not on real service desk tickets.
 - Val and test are small, and some classes have only 3 or 4 tickets.
 - The 0.49 type threshold rests on val alone.

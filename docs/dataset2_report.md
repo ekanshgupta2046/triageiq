@@ -37,7 +37,7 @@ TriageIQ trains on the original 503 tickets. A second dataset (Dataset2, 11,894 
 | Old | 33.8% | 0.342 | 28.0% | 0.254 |
 | All | 31.1% | 0.342 | 38.4% | 0.324 |
 
-The majority baseline is 33.8% on val and 9.6% on golden.
+The majority baseline is 33.8% on val and 13.6% on golden (always predicting General Inquiry, 17 of 125 tickets).
 
 ### Type
 
@@ -62,7 +62,7 @@ Recall per class:
 | Golden | Problem (3) | 0.00 | 0.33 | 0.00 |
 | Golden | Request (71) | 0.21 | 0.18 | 0.18 |
 
-How to read the golden type numbers: the original-data model scores 46.4% accuracy. This is above the baseline of always predicting Incident (47 of 125 tickets, 37.6%). It is below the golden set's most common class, Request (71 of 125 tickets, 56.8%). Macro F1 is only 0.231 and Request recall is 0.21, so accuracy alone overstates the model.
+How to read the golden type numbers: the most common golden type is Request (71 of 125 tickets), so always predicting Request would score 56.8%. The original-data model scores 46.4%, which is below that. Macro F1 is only 0.231 and Request recall is 0.21: the model finds most Incident tickets (recall 0.91) but misses most Request tickets.
 
 ### Priority
 
@@ -71,6 +71,7 @@ How to read the golden type numbers: the original-data model scores 46.4% accura
 | Old | 47.3% | 0.441 | 28.0% | 0.247 |
 | All | 44.6% | 0.430 | 32.0% | 0.322 |
 
+On golden, the most common priority is low (52 of 125 tickets), so always predicting low would score 41.6%. Both rows are below that.
 ## Label audits
 
 ### Method
