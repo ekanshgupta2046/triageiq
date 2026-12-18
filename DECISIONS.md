@@ -29,7 +29,7 @@ The raw data has no missing type, queue or priority values, so no tickets are lo
 - Result: train 503, val 74 (34 removed), test 64 (44 removed). The split is frozen in `configs/splits.csv`.
 - Six matched pairs, from 0.925 to 0.993, were read by hand. All were the same ticket reworded. The threshold was chosen on the text, not on model scores.
 - Limits: MiniLM reads only about the first 256 tokens, so copies below 0.92 may remain, and copies within the same split are not removed. Val and test are small, so one ticket moves a score by about 1.5 points.
-- The test set has not been used. It will be used once, after all choices are final.
+- The test set was used once, at the end, after all choices were final. The script was committed before it ran, and nothing was changed after seeing the result. See "Final test set result" below.
 
 ### Golden set
 
@@ -99,8 +99,25 @@ Chosen on the 74 val tickets. Target: 90% accuracy on at least 20 tickets.
 - Queue and priority did not reach the target, so they are `null` in the yaml and never trusted automatically.
 - The earlier values (queue 0.22, type 0.48) were chosen on data that contained reworded copies.
 
-Limits: the threshold was chosen and measured on the same val tickets, so 92.0% is likely optimistic. Only 1 golden ticket cleared 0.49 and it was wrong, so golden gives no confirmation either way. The value is provisional until the test set is used.
+Limits: the threshold was chosen and measured on the same val tickets, so 92.0% is likely optimistic. Only 1 golden ticket cleared 0.49 and it was wrong, so golden gives no confirmation either way. The test set (below) did confirm it on tickets written like the training data.
 Re-check after probability calibration is added, and whenever the model or training data changes.
+
+### Final test set result
+
+The 64 test tickets were scored once with the final TF-IDF models trained on the 503 training tickets. Nothing was tuned on them.
+
+| Label | Accuracy | Macro F1 | Majority baseline |
+|---|---|---|---|
+| Type | 78.1% | 0.724 | 43.8% |
+| Queue | 35.9% | 0.373 | 34.4% |
+| Priority | 57.8% | 0.553 | 40.6% |
+
+- Type at 0.49: 28 of 64 tickets cleared the threshold and all 28 were right. The 95% lower bound is 87.9%. Val gave 92.0% on 25 tickets (lower bound 75.0%), so the threshold held up on new tickets of the same kind.
+- Queue is at chance. 23 of 64 right against 22 of 64 for the majority guess. This matches val and golden, and it is why queue always goes to a human.
+- Priority is above its baseline here, but it was 47.3% on val and below a constant guess on golden. With 64 tickets one ticket is 1.6 points, so the swing is within noise. Priority stays human always.
+
+Limits: test tickets come from the same dataset as training, with near-copies of train and val removed. Copies inside the test set were not removed, so type may be slightly flattering. Golden tickets are written differently, and on golden only 1 ticket cleared 0.49 (wrong), so these results do not show that the model transfers to other writing styles. Test is small and the numbers are uncertain.
+Decision: no change to any model or threshold. The test result is reported as it is and is not used for further tuning.
 
 ## Retrieval
 
@@ -129,7 +146,7 @@ Every drafted reply needs human approval. Tickets with an unsure type escalate w
 - The models are weak: queue and priority are at or near chance on val, and type is only moderate. On golden, type and priority score below a constant guess. The design reflects that, with a human deciding queue and priority.
 - All training data is synthetic or of unknown origin, and the golden set and the audits involved AI assistance. Results show how the system behaves on this kind of data, not on real service desk tickets.
 - Val and test are small, and some classes have only 3 or 4 tickets.
-- The 0.49 type threshold rests on val alone.
+- The 0.49 type threshold rests on val and a small test set (28 tickets above it), both from the same dataset. It was not confirmed on golden.
 - A rejected ticket is not yet routed to a human queue.
 - Approval decisions are read by truthiness, so any non-empty value counts as approval. The value must be validated before approvals are accepted over an API.
 - The distance check appears in both the router and the escalate step, so the reason text could drift from the rule if one changes.
