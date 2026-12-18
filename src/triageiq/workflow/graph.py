@@ -8,6 +8,7 @@ from triageiq.triage import triage_ticket
 from triageiq.retrieval.kb_articles import ARTICLES
 
 ARTICLE_DISTANCE_LIMIT = load_thresholds()["article_distance_limit"]
+HUMAN_REVIEW_QUEUE = "human review"
 
 ARTICLE_BY_ID = {a["id"]: a for a in ARTICLES}
 
@@ -69,12 +70,12 @@ def approval_node(state):
     })
     if decision is True:
         return {"status": "approved", "approved": True}
-    return {"status": "rejected_by_human", "approved": False}
+    return {"status": "rejected_by_human", "approved": False, "queue_assignment": HUMAN_REVIEW_QUEUE, "reason": "draft rejected by human"}
 
 
 def escalate_node(state):
     reasons = escalation_reasons(state["triage"])
-    return {"status": "escalated", "reason": "; ".join(reasons)}
+    return {"status": "escalated", "reason": "; ".join(reasons), "queue_assignment": HUMAN_REVIEW_QUEUE}
 
 
 builder = StateGraph(TicketState)

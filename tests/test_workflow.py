@@ -111,3 +111,20 @@ def test_unknown_article_id_ends_escalated(monkeypatch):
     result = workflow.run_ticket("vpn keeps dropping", "test-unknown-article")
     assert result["status"] == "escalated"
     assert result["reason"] == "article missing from the knowledge base file"
+
+def test_rejected_draft_goes_to_human_review(monkeypatch):
+    monkeypatch.setattr(workflow, "triage_ticket", lambda text: make_triage(type_name="Change"))
+    workflow.run_ticket("upgrade the server", "test-reject-owner")
+    final = workflow.approve("test-reject-owner", False)
+    assert final["status"] == "rejected_by_human"
+    assert final["queue_assignment"] == "human review"
+    assert final["reason"] == "draft rejected by human"
+
+
+def test_escalated_ticket_goes_to_human_review(monkeypatch):
+    t = make_triage()
+    t["suggested_articles"] = []
+    monkeypatch.setattr(workflow, "triage_ticket", lambda text: t)
+    result = workflow.run_ticket("vpn keeps dropping", "test-escalate-owner")
+    assert result["status"] == "escalated"
+    assert result["queue_assignment"] == "human review"
