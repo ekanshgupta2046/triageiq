@@ -94,19 +94,21 @@ Here the majority baseline is always predicting the most common golden class (Re
 
 With these models the workflow wrote no drafts on the golden set: all 125 tickets were escalated. Only 1 golden ticket cleared the 0.49 type threshold, and it was wrong, so the golden set does not confirm that threshold. Results are saved in `results_golden.txt`.
 
-### TF-IDF vs sentence embeddings (same folds)
+### TF-IDF vs sentence embeddings (grouped cross-validation)
 
-These numbers come from 5-fold cross-validation before the copies were removed, so they are inflated and only a rough comparison.
+5-fold cross-validation on the 503 training tickets, repeated with 3 seeds. Tickets with MiniLM cosine similarity of 0.92 or more are kept in the same group, so reworded copies never sit in both a training and a test fold. Both feature types use the same Logistic Regression and the same C grid, chosen inside the training folds.
 
 | Task | TF-IDF acc / macro F1 | MiniLM embeddings acc / macro F1 |
 |---|---|---|
-| Type | 81.5% / 0.804 | 73.3% / 0.731 |
-| Queue | 59.3% / 0.624 | 47.1% / 0.493 |
-| Priority | 61.9% / 0.602 | 47.6% / 0.467 |
+| Type | 73.5% / 0.692 | 67.1% / 0.644 |
+| Queue | 45.5% / 0.383 | 40.3% / 0.363 |
+| Priority | 42.1% / 0.390 | 43.1% / 0.412 |
 
-TF-IDF scored higher on all three tasks, so the classifier uses TF-IDF. Sentence embeddings are used for knowledge base retrieval, where meaning matters more than exact keywords.
+The rule was fixed before running: switch to embeddings only if macro F1 rises by at least 0.05 and validation does not get worse. No label met it, so the classifier keeps TF-IDF. The fold-to-fold spread (about 0.04 to 0.06 F1) is as large as the differences, so read this as no detectable difference. On the 74 validation tickets, embeddings scored higher for type (0.751 against 0.593) and lower for priority, and both are small samples. Sentence embeddings are still used for knowledge base retrieval, where meaning matters more than exact keywords.
 
-Possible reasons for the embedding result (hypotheses, not tested): `all-MiniLM-L6-v2` reads only about 256 word pieces, so long formal emails are truncated; the labels depend on dataset-specific keywords that TF-IDF picks up; and the training set is small for 384 dimensions.
+The earlier comparison (TF-IDF ahead by 8 to 14 points) used cross-validation before copies were grouped. The gap is now much smaller, which fits the idea that reworded copies helped TF-IDF, though the setup also changed. Full numbers are in `results.txt`.
+
+Possible reasons TF-IDF is not behind (hypotheses, not tested): `all-MiniLM-L6-v2` reads only about 256 word pieces, so long formal emails are truncated; the labels depend on dataset-specific keywords that TF-IDF picks up; and the training set is small for 384 dimensions.
 
 ### Confusion matrices (validation)
 

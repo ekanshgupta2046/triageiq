@@ -55,9 +55,12 @@ Limits of the audits: an LLM labelled sampled tickets without seeing the existin
 ### Classifier: TF-IDF + Logistic Regression
 
 Rejected: MiniLM embeddings with a linear classifier.
-Evidence: on 719 tickets, TF-IDF scored higher on all three labels, and it is faster and easier to explain.
-Limit: that comparison used cross-validation before near-duplicates were removed, so it has not been confirmed on the frozen split.
-Re-check when a larger dataset is added, or before the final models are chosen.
+Evidence: grouped 5-fold cross-validation on the 503 training tickets (3 seeds, 15 folds). Tickets with MiniLM cosine similarity of 0.92 or more were kept in the same group, so no reworded copy sat in both a training and a test fold. Both feature types got the same C grid (0.1, 1, 10, 100), chosen inside the training folds only. The rule was fixed before running: switch a label to embeddings only if macro F1 rises by at least 0.05 and val is not worse.
+Result (macro F1, TF-IDF / embeddings): queue 0.383 / 0.363, type 0.692 / 0.644, priority 0.390 / 0.412. No label reached the 0.05 gain, so TF-IDF stays for all three.
+Val (74 tickets) disagreed on type: embeddings 0.751, TF-IDF 0.593. It was not used. It is a difference of about 7 tickets, it points the other way from the 503-ticket cross-validation, and the rule needed both conditions.
+Limits: the fold spread (about 0.04 to 0.06) is as large as the gains, and the 15 folds are reshuffles of the same 503 tickets, so they are not independent. The honest reading is no detectable difference, with TF-IDF slightly ahead on type. The gap is much smaller than in the earlier comparison (8 to 14 points). That fits the explanation that reworded copies inflated TF-IDF, but the setup also changed (training tickets only, tuned C), so this is not proven. About 30% of training tickets (149 of 503) have a near-copy.
+Kept TF-IDF because it is not worse, and it is faster and easier to explain. The TF-IDF plus embeddings combination was not tried, because embeddings were not ahead on any label.
+Re-check when a larger dataset is added.
 
 ### Results on the frozen split
 
