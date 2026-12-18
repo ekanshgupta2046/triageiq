@@ -66,7 +66,7 @@ not catch this. Planned fix: better retrieval and a human check when two article
 
 ## Results
 
-Classifier scores are on 74 validation tickets from a frozen split (stratified on queue, seed 42). Training uses 503 tickets. Reworded copies of training tickets were removed from validation and test. The test set has not been used.
+Classifier scores are on 74 validation tickets from a frozen split (stratified on queue, seed 42). Training uses 503 tickets. Reworded copies of training tickets were removed from validation and test. The test set was used once at the end (see Final test set result below).
 
 ### Classifier: TF-IDF + Logistic Regression
 
@@ -79,6 +79,18 @@ Classifier scores are on 74 validation tickets from a frozen split (stratified o
 Setup: TF-IDF (20,000 features, 1 to 2 grams, English stop words) with Logistic Regression (`class_weight="balanced"`). Classes with fewer than 10 tickets are dropped for each label.
 
 The same models score 94.1% (type), 88.2% (queue) and 97.1% (priority) on 34 removed validation copies, which shows how much copies inflate results.
+
+### Final test set result (64 tickets)
+
+The test set was scored once, at the end, with the same models and no changes made after seeing the result. The script (`scripts/eval_test.py`) was committed before it ran.
+
+| Task | Accuracy | Macro F1 | Majority baseline |
+|---|---|---|---|
+| Type | 78.1% | 0.724 | 43.8% |
+| Queue | 35.9% | 0.373 | 34.4% |
+| Priority | 57.8% | 0.553 | 40.6% |
+
+Type is useful, queue is at chance (one ticket above the majority guess), and priority is above its baseline here but was not on val or golden, so it is not trusted. At the 0.49 type threshold, 28 of 64 tickets were handled and all 28 were right (95% lower bound 87.9%). One ticket moves a score by 1.6 points, copies inside the test set were not removed, and golden tickets, which are written differently, did not confirm the threshold, so treat these as results on tickets like the training data. Results are saved in `results_test.txt`.
 
 ### Golden set (125 tickets)
 
@@ -138,7 +150,7 @@ The highest class probability is the model's confidence. Thresholds are **per la
 | Queue | none | not automated | not applicable | 33.8% |
 | Priority | none | not automated | not applicable | 47.3% |
 
-The type threshold is provisional: the sample is small, and it was chosen and measured on the same tickets. Probabilities are not calibrated yet, and the test set has not been used.
+The type threshold was chosen and measured on the same val tickets. On the test set, 28 of 64 tickets cleared it and all 28 were right (lower bound 87.9%), but the sample is small and golden did not confirm it. Probabilities are not calibrated yet.
 
 Queue and priority are suggestions only. Because queue is never trusted automatically, `needs_human` is always true.
 
@@ -181,7 +193,7 @@ python -m pytest -v
 - Small dataset: 719 tickets after cleaning, and some classes have only 14 to 22 tickets.
 - The training emails are long and formal. Short tickets get low-confidence predictions and mostly escalate.
 - Queue and priority are not accurate enough to automate.
-- Validation is small (74 tickets), so the scores and the type threshold are uncertain.
+- Validation (74 tickets) and test (64 tickets) are small, so the scores and the type threshold are uncertain.
 - The knowledge base and the golden set are synthetic (written for this project, the golden set with AI help), not real tickets or documentation.
 - The label audits of the second dataset were AI-assisted, so they are not independent human checks.
 - Known data issue: the ticket text contains literal `\n` sequences (backslash and n) instead of line breaks, which creates a few junk tokens. Not fixed yet.
@@ -210,6 +222,7 @@ scripts/
   eval_retrieval.py      hit rate on hand-written test tickets
   eval_workflow.py       where each ticket ends up, plus article accuracy
   eval_golden.py         scores on the golden set, writes results_golden.txt
+  eval_test.py           one-time scores on the test set, writes results_test.txt
   measure_distances.py   article distances for matching and non-matching tickets
   measure_margins.py     gap between the top two articles
   threshold_curve.py     confidence thresholds from validation data
@@ -229,6 +242,7 @@ docs/                    confusion matrix images and the Dataset2 evaluation rep
 DECISIONS.md             why each design choice was made
 results.txt              log of measured results
 results_golden.txt       latest golden set results (replaced on every run)
+results_test.txt         final test set result (written once)
 ```
 
 ## Setup and run
@@ -283,5 +297,5 @@ A second dataset, Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0, synthetic),
 - [x] Second dataset evaluated (not used)
 - [ ] Merge or rework the overlapping queues to raise queue coverage
 - [x] LangGraph workflow with human approval
-- [ ] Final evaluation on the test set (once, after all choices are final)
+- [x] Final evaluation on the test set (run once)
 - [ ] ServiceNow REST API integration
