@@ -26,15 +26,20 @@ def classify_node(state):
     result = triage_ticket(state["ticket_text"])
     return {"triage": result}
 
+def escalation_reasons(t):
+    reasons = []
+    best = t["suggested_articles"][0]
+    if not t["type_auto"]:
+        reasons.append("ticket type is not confident")
+    if best["distance"] > ARTICLE_DISTANCE_LIMIT:
+        reasons.append("no close knowledge base article")
+    if t["type_auto"] and t["type"] == "Problem":
+        reasons.append("problem ticket needs investigation")
+    return reasons
+
 
 def route_after_classify(state):
-    t = state["triage"]
-    best = t["suggested_articles"][0]
-    if best["distance"] > ARTICLE_DISTANCE_LIMIT:
-        return "escalate"
-    if not t["type_auto"]:
-        return "escalate"
-    if t["type_auto"] and t["type"] == "Problem":
+    if escalation_reasons(state["triage"]):
         return "escalate"
     return "resolve"
 
@@ -66,15 +71,7 @@ def approval_node(state):
 
 
 def escalate_node(state):
-    t = state["triage"]
-    best = t["suggested_articles"][0]
-    reasons = []
-    if not t["type_auto"]:
-        reasons.append("ticket type is not confident")
-    if best["distance"] > ARTICLE_DISTANCE_LIMIT:
-        reasons.append("no close knowledge base article")
-    if t["type_auto"] and t["type"] == "Problem":
-        reasons.append("problem ticket needs investigation")
+    reasons = escalation_reasons(state["triage"])
     return {"status": "escalated", "reason": "; ".join(reasons)}
 
 
