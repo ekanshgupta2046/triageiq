@@ -1,0 +1,5 @@
+# final test set result, 64 tickets, models trained on the 503 training tickets, nothing tuned on test
+queue | TF-IDF test (64 tickets) | accuracy 0.3594 | macro F1 0.3733 | majority baseline 0.3438
+priority | TF-IDF test (64 tickets) | accuracy 0.5781 | macro F1 0.5528 | majority baseline 0.4062
+type | TF-IDF test (64 tickets) | accuracy 0.7812 | macro F1 0.7242 | majority baseline 0.4375
+type above threshold | 28 of 64 tickets | right 28 | accuracy 1.0000 | 95% lower bound 0.8794
