@@ -97,3 +97,17 @@ def test_empty_article_list_ends_escalated(monkeypatch):
     result = workflow.run_ticket("vpn keeps dropping", "test-no-article")
     assert result["status"] == "escalated"
     assert result["reason"] == "no close knowledge base article"
+
+def test_unknown_article_id_escalates():
+    t = make_triage()
+    t["suggested_articles"] = [{"id": "kb999", "title": "Not in the file", "distance": 0.2}]
+    assert workflow.route_after_classify({"triage": t}) == "escalate"
+
+
+def test_unknown_article_id_ends_escalated(monkeypatch):
+    t = make_triage()
+    t["suggested_articles"] = [{"id": "kb999", "title": "Not in the file", "distance": 0.2}]
+    monkeypatch.setattr(workflow, "triage_ticket", lambda text: t)
+    result = workflow.run_ticket("vpn keeps dropping", "test-unknown-article")
+    assert result["status"] == "escalated"
+    assert result["reason"] == "article missing from the knowledge base file"

@@ -35,6 +35,8 @@ def escalation_reasons(t):
         reasons.append("no close knowledge base article")
     if t["type_auto"] and t["type"] == "Problem":
         reasons.append("problem ticket needs investigation")
+    if articles and articles[0]["id"] not in ARTICLE_BY_ID:
+        reasons.append("article missing from the knowledge base file")
     return reasons
 
 
