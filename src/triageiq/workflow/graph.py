@@ -8,6 +8,7 @@ from triageiq.triage import triage_ticket
 from triageiq.retrieval.kb_articles import ARTICLES
 
 ARTICLE_DISTANCE_LIMIT = load_thresholds()["article_distance_limit"]
+HUMAN_REVIEW_QUEUE = "human review"
 
 ARTICLE_BY_ID = {a["id"]: a for a in ARTICLES}
 
@@ -26,15 +27,22 @@ def classify_node(state):
     result = triage_ticket(state["ticket_text"])
     return {"triage": result}
 
+def escalation_reasons(t):
+    reasons = []
+    articles = t.get("suggested_articles")
+    if not t["type_auto"]:
+        reasons.append("ticket type is not confident")
+    if not articles or articles[0]["distance"] > ARTICLE_DISTANCE_LIMIT:
+        reasons.append("no close knowledge base article")
+    if t["type_auto"] and t["type"] == "Problem":
+        reasons.append("problem ticket needs investigation")
+    if articles and articles[0]["id"] not in ARTICLE_BY_ID:
+        reasons.append("article missing from the knowledge base file")
+    return reasons
+
 
 def route_after_classify(state):
-    t = state["triage"]
-    best = t["suggested_articles"][0]
-    if best["distance"] > ARTICLE_DISTANCE_LIMIT:
-        return "escalate"
-    if not t["type_auto"]:
-        return "escalate"
-    if t["type_auto"] and t["type"] == "Problem":
+    if escalation_reasons(state["triage"]):
         return "escalate"
     return "resolve"
 
@@ -60,22 +68,14 @@ def approval_node(state):
         "ticket": state["ticket_text"],
         "proposed_resolution": state["resolution"],
     })
-    if decision:
+    if decision is True:
         return {"status": "approved", "approved": True}
-    return {"status": "rejected_by_human", "approved": False}
+    return {"status": "rejected_by_human", "approved": False, "queue_assignment": HUMAN_REVIEW_QUEUE, "reason": "draft rejected by human"}
 
 
 def escalate_node(state):
-    t = state["triage"]
-    best = t["suggested_articles"][0]
-    reasons = []
-    if not t["type_auto"]:
-        reasons.append("ticket type is not confident")
-    if best["distance"] > ARTICLE_DISTANCE_LIMIT:
-        reasons.append("no close knowledge base article")
-    if t["type_auto"] and t["type"] == "Problem":
-        reasons.append("problem ticket needs investigation")
-    return {"status": "escalated", "reason": "; ".join(reasons)}
+    reasons = escalation_reasons(state["triage"])
+    return {"status": "escalated", "reason": "; ".join(reasons), "queue_assignment": HUMAN_REVIEW_QUEUE}
 
 
 builder = StateGraph(TicketState)
@@ -97,8 +97,14 @@ def run_ticket(text, thread_id):
     config = {"configurable": {"thread_id": thread_id}}
     return graph.invoke({"ticket_text": text}, config)
 
+def check_decision(decision):
+    if isinstance(decision, bool):
+        return decision
+    raise ValueError("approval decision must be True or False, got " + repr(decision))
+
 
 def approve(thread_id, decision):
+    decision = check_decision(decision)
     config = {"configurable": {"thread_id": thread_id}}
     return graph.invoke(Command(resume=decision), config)
 

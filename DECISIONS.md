@@ -137,6 +137,30 @@ The distance limit does not catch an article that is close but wrong. The formal
 
 ## Workflow
 
+Every ticket is classified, then either drafted from a knowledge base article or escalated to a human.
+
+A ticket is escalated when any of these is true:
+
+- the ticket type is not confident
+- retrieval found no article, or the best article is farther than the distance limit in `configs/thresholds.yaml`
+- the best article id is not in the knowledge base file
+- the ticket is a confident Problem ticket
+
+Otherwise a draft is written from the best article and the workflow pauses for a human. Every draft needs approval. There is no auto-resolve.
+
+Approval accepts only `True` or `False`. Any other value raises an error and the ticket keeps waiting. A value like "no" must never count as approval.
+
+Rejected drafts and escalated tickets are assigned to the "human review" queue. The model's queue guess is kept only as a hint, because queue accuracy on the test set was at chance.
+
+The route and the escalation reason come from one function, so they cannot disagree.
+
+Known limits:
+
+- Paused tickets are held in memory and are lost when the server restarts.
+- The approval step does not check who approves. This needs the database and authentication.
+- A wrong but close article is not detected automatically. The approver sees the article and decides.
+- The article index and the article file are two copies of the same knowledge base. A guard escalates on a mismatch, but nothing prevents the copies from drifting apart.
+
 ### Approval rules
 
 Every drafted reply needs human approval. Tickets with an unsure type escalate with a reason. Confident Problem tickets escalate. A rejection ends the ticket as `rejected_by_human`.
