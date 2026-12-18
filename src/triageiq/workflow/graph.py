@@ -28,10 +28,10 @@ def classify_node(state):
 
 def escalation_reasons(t):
     reasons = []
-    best = t["suggested_articles"][0]
+    articles = t.get("suggested_articles")
     if not t["type_auto"]:
         reasons.append("ticket type is not confident")
-    if best["distance"] > ARTICLE_DISTANCE_LIMIT:
+    if not articles or articles[0]["distance"] > ARTICLE_DISTANCE_LIMIT:
         reasons.append("no close knowledge base article")
     if t["type_auto"] and t["type"] == "Problem":
         reasons.append("problem ticket needs investigation")

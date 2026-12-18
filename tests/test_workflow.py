@@ -82,3 +82,18 @@ def test_route_and_reason_agree():
                     assert reason != ""
                 else:
                     assert reason == ""
+
+
+def test_empty_article_list_escalates():
+    t = make_triage()
+    t["suggested_articles"] = []
+    assert workflow.route_after_classify({"triage": t}) == "escalate"
+
+
+def test_empty_article_list_ends_escalated(monkeypatch):
+    t = make_triage()
+    t["suggested_articles"] = []
+    monkeypatch.setattr(workflow, "triage_ticket", lambda text: t)
+    result = workflow.run_ticket("vpn keeps dropping", "test-no-article")
+    assert result["status"] == "escalated"
+    assert result["reason"] == "no close knowledge base article"
