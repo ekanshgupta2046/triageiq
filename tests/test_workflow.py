@@ -59,3 +59,15 @@ def test_pause_and_resume_with_rejection(monkeypatch):
     assert "__interrupt__" in result
     final = workflow.approve("test-reject", False)
     assert final["status"] == "rejected_by_human"
+
+def test_non_boolean_decision_is_not_accepted(monkeypatch):
+    monkeypatch.setattr(workflow, "triage_ticket", lambda text: make_triage(type_name="Change"))
+    result = workflow.run_ticket("upgrade the server", "test-bad-decision")
+    assert "__interrupt__" in result
+    for bad in ["no", "false", "reject", "yes", 1, 0, None]:
+        with pytest.raises(ValueError):
+            workflow.approve("test-bad-decision", bad)
+    config = {"configurable": {"thread_id": "test-bad-decision"}}
+    assert workflow.graph.get_state(config).next == ("approval",)
+    final = workflow.approve("test-bad-decision", True)
+    assert final["status"] == "approved"

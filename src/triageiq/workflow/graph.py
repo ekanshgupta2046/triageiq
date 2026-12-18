@@ -60,7 +60,7 @@ def approval_node(state):
         "ticket": state["ticket_text"],
         "proposed_resolution": state["resolution"],
     })
-    if decision:
+    if decision is True:
         return {"status": "approved", "approved": True}
     return {"status": "rejected_by_human", "approved": False}
 
@@ -97,8 +97,14 @@ def run_ticket(text, thread_id):
     config = {"configurable": {"thread_id": thread_id}}
     return graph.invoke({"ticket_text": text}, config)
 
+def check_decision(decision):
+    if isinstance(decision, bool):
+        return decision
+    raise ValueError("approval decision must be True or False, got " + repr(decision))
+
 
 def approve(thread_id, decision):
+    decision = check_decision(decision)
     config = {"configurable": {"thread_id": thread_id}}
     return graph.invoke(Command(resume=decision), config)
 
