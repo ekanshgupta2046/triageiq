@@ -112,3 +112,12 @@ compare type | old + new Incident and Request | train 8626 | golden | accuracy 0
    macro avg       0.34      0.30      0.23       125
 weighted avg       0.69      0.48      0.40       125
 
+golden | 125 tickets | near-copies of training tickets: 0 []
+golden queue | accuracy 0.2800 | macro F1 0.2536
+golden type | accuracy 0.4640 | macro F1 0.2306
+golden priority | accuracy 0.2800 | macro F1 0.2467
+golden queue lenient | accuracy 0.3360
+golden article | top1 24/27 | top3 26/27
+golden no article | correctly over distance limit 87/98
+golden workflow | drafted 0 | escalated 125 | wrong article in draft 0
+golden type above threshold | 1 tickets | accuracy 0.0000
