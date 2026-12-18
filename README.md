@@ -5,7 +5,9 @@ Agentic IT service desk. Classify, retrieve, resolve, escalate.
 TriageIQ reads an IT support ticket and does three things:
 1. Predicts its **type**, **queue** and **priority**.
 2. Retrieves the most relevant **knowledge base articles** for the fix.
-3. Aims to decide whether the ticket can be routed automatically or must be **escalated to a human** when the model is not confident.
+3. Escalates to a **human** whenever the model is not confident or no article fits. Queue and priority are always left to a human.
+
+TriageIQ assists a service desk agent. It was measured for how far its predictions can be trusted, and it does not automate the service desk.
 
 ## How a ticket flows
 
@@ -36,6 +38,7 @@ python -m pytest
 ```powershell
 python scripts/eval_retrieval.py     # right article for 15 tickets
 python scripts/eval_workflow.py      # where each ticket ends up, and article accuracy for formal tickets
+python scripts/eval_golden.py        # 125 golden tickets: labels, articles and workflow
 python scripts/measure_margins.py    # gap between the top two articles
 ```
 
@@ -57,6 +60,8 @@ not catch this. Planned fix: better retrieval and a human check when two article
 | FastAPI endpoint (`/triage`) | Done |
 | LangGraph workflow with human approval | Done |
 | Package structure and tests (pytest) | Done |
+| Golden set evaluation (125 tickets) | Done |
+| Second dataset evaluation | Done, not used for training |
 | ServiceNow REST API integration | Planned |
 
 ## Results
@@ -74,6 +79,20 @@ Classifier scores are on 74 validation tickets from a frozen split (stratified o
 Setup: TF-IDF (20,000 features, 1 to 2 grams, English stop words) with Logistic Regression (`class_weight="balanced"`). Classes with fewer than 10 tickets are dropped for each label.
 
 The same models score 94.1% (type), 88.2% (queue) and 97.1% (priority) on 34 removed validation copies, which shows how much copies inflate results.
+
+### Golden set (125 tickets)
+
+The golden set is 125 synthetic tickets, drafted with AI and labelled with a written guide (`tests/golden/label_guide.md`). It was used to choose data, so its scores are somewhat optimistic. It checks behaviour that validation cannot show, such as wrong articles and wrong drafts.
+
+| Task | Accuracy | Macro F1 | Majority baseline |
+|---|---|---|---|
+| Type | 46.4% | 0.231 | 56.8% |
+| Queue | 28.0% (33.6% lenient) | 0.254 | 13.6% |
+| Priority | 28.0% | 0.247 | 41.6% |
+
+Here the majority baseline is always predicting the most common golden class (Request for type, General Inquiry for queue, low for priority). On this set, type and priority score below that constant guess, and Request recall for type is only 0.21. This is why queue and priority always go to a human, and type goes to a human unless the model is confident.
+
+With these models the workflow wrote no drafts on the golden set: all 125 tickets were escalated. Only 1 golden ticket cleared the 0.49 type threshold, and it was wrong, so the golden set does not confirm that threshold. Results are saved in `results_golden.txt`.
 
 ### TF-IDF vs sentence embeddings (same folds)
 
@@ -102,10 +121,10 @@ Possible reasons for the embedding result (hypotheses, not tested): `all-MiniLM-
 Read this number with care:
 - The test set is small (15 tickets, one per article).
 - The tickets and articles were written together, so the set is probably easier than real traffic.
-- Every test ticket has a matching article, so the set does not test what happens when nothing fits.
+- Every test ticket has a matching article, so this set does not test what happens when nothing fits.
 - Random guessing already reaches 20% at top 3 with 15 articles.
 
-A harder test set (more tickets, little shared vocabulary, some with no matching article) is planned.
+The golden set is a harder test. 27 of its tickets have a matching article: the correct article was ranked first for 24 of 27 and in the top 3 for 26 of 27. The other 98 have no matching article, and 87 of them were correctly rejected by the distance limit. The golden tickets are also synthetic and were drafted with AI, so this is still easier than real traffic.
 
 ### Confidence-based escalation
 
@@ -145,13 +164,15 @@ The response contains `queue`, `type` and `priority` with confidences, the `queu
 python -m pytest -v
 ```
 
-38 tests cover the triage function and API, the retrieval cutoffs, the workflow paths (approval, rejection, escalation), the config loader, the frozen split and the paths module.
+39 tests cover the triage function and API, the retrieval cutoffs, the workflow paths (approval, rejection, escalation), the config loader, the frozen split and the paths module.
 
 ## Key findings
 
 1. Near-duplicate tickets inflated scores heavily, so they are removed before evaluation.
 2. Type is the only label with a confidence threshold. Queue only matches the majority baseline.
 3. Every drafted reply needs human approval.
+4. A second dataset (11,894 synthetic tickets) was tested and rejected: its labels failed a label audit, and the one part that passed did not improve results. See `docs/dataset2_report.md`.
+5. On the golden set, type and priority score below a constant guess. The system is built around that: a human decides queue and priority, and type is automated only when the model is confident.
 
 ## Limitations
 
@@ -159,7 +180,8 @@ python -m pytest -v
 - The training emails are long and formal. Short tickets get low-confidence predictions and mostly escalate.
 - Queue and priority are not accurate enough to automate.
 - Validation is small (74 tickets), so the scores and the type threshold are uncertain.
-- The knowledge base is synthetic (written for this project), not real documentation.
+- The knowledge base and the golden set are synthetic (written for this project, the golden set with AI help), not real tickets or documentation.
+- The label audits of the second dataset were AI-assisted, so they are not independent human checks.
 - Known data issue: the ticket text contains literal `\n` sequences (backslash and n) instead of line breaks, which creates a few junk tokens. Not fixed yet.
 - Results come from one dataset, so they say little about other companies' tickets.
 
@@ -168,6 +190,7 @@ python -m pytest -v
 ```
 configs/
   thresholds.yaml        confidence thresholds and the article distance limit
+  labels.yaml            allowed label values
   splits.csv             frozen train, validation and test split
 scripts/
   inspect_data.py        download the dataset and print class counts
@@ -177,9 +200,14 @@ scripts/
   train_final.py         train the TF-IDF models on the train split
   evaluate.py            validation scores and confusion matrices
   compare_embeddings.py  TF-IDF vs sentence embeddings
+  compare_dataset2.py    compare training on the original data with Dataset2 mixes
+  create_blind_audit.py  sample tickets for a blind label audit
+  create_priority_audit.py  sample tickets for the priority audit
+  audit_labels.py        score an LLM blind audit against the existing labels
   build_kb.py            build the ChromaDB collection
   eval_retrieval.py      hit rate on hand-written test tickets
   eval_workflow.py       where each ticket ends up, plus article accuracy
+  eval_golden.py         scores on the golden set, writes results_golden.txt
   measure_distances.py   article distances for matching and non-matching tickets
   measure_margins.py     gap between the top two articles
   threshold_curve.py     confidence thresholds from validation data
@@ -189,13 +217,16 @@ src/triageiq/
   config.py              loads and checks configs/thresholds.yaml
   triage.py              labels, confidence, escalation flags, suggested articles
   api/main.py            FastAPI app with the /triage endpoint
+  data/                  loading the frozen split, near-copy check, label checks
   retrieval/             knowledge base articles and retrieve()
   workflow/graph.py      LangGraph workflow with human approval
   evaluation/            sample tickets used by the evals and tests
 tests/                   pytest tests
-docs/                    confusion matrix images
+tests/golden/            golden tickets and the label guide
+docs/                    confusion matrix images and the Dataset2 evaluation report
 DECISIONS.md             why each design choice was made
 results.txt              log of measured results
+results_golden.txt       latest golden set results (replaced on every run)
 ```
 
 ## Setup and run
@@ -219,6 +250,7 @@ python scripts/evaluate.py
 python scripts/compare_embeddings.py
 python scripts/build_kb.py
 python scripts/eval_retrieval.py
+python scripts/eval_golden.py
 python scripts/threshold_curve.py type
 python -m triageiq.triage
 python -m pytest -v
@@ -235,6 +267,8 @@ licensed CC-BY-4.0.
 Changes: kept English tickets only (language detected with langdetect), removed
 duplicates and very short tickets, 719 tickets used.
 
+A second dataset, Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0, synthetic), was evaluated and is not used. Models train on the original data only. The evaluation is in `docs/dataset2_report.md`.
+
 ## Roadmap
 
 - [x] Data cleaning and baseline classifier
@@ -243,7 +277,9 @@ duplicates and very short tickets, 719 tickets used.
 - [x] Knowledge base and retrieval
 - [x] Per-label confidence thresholds (auto-route vs escalate)
 - [x] FastAPI endpoint and pytest tests
-- [ ] Harder retrieval test set, including tickets with no matching article
+- [x] Harder retrieval test set, including tickets with no matching article (golden set)
+- [x] Second dataset evaluated (not used)
 - [ ] Merge or rework the overlapping queues to raise queue coverage
 - [x] LangGraph workflow with human approval
+- [ ] Final evaluation on the test set (once, after all choices are final)
 - [ ] ServiceNow REST API integration

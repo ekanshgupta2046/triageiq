@@ -7,6 +7,7 @@ from sklearn.metrics import accuracy_score, f1_score
 from sklearn.metrics.pairwise import cosine_similarity
 
 TEXT_COL = "body"
+RESULTS_FILE = PROJECT_ROOT / "results_golden.txt"
 
 golden = pd.read_csv(PROJECT_ROOT / "tests" / "golden" / "tickets.csv", keep_default_na=False)
 train = load_split(load_tickets(), "train")
@@ -14,8 +15,10 @@ train = load_split(load_tickets(), "train")
 
 def report(line):
     print(line)
-    with open(PROJECT_ROOT / "results.txt", "a") as f:
+    with open(RESULTS_FILE, "a") as f:
         f.write(line + "\n")
+
+open(RESULTS_FILE, "w").close()
 
 
 # 1. no golden ticket should be a near-copy of a training ticket
@@ -68,3 +71,4 @@ type_auto = [(r["type"], row.type) for r, row in zip(results, golden.itertuples(
 if type_auto:
     right = sum(p == t for p, t in type_auto)
     report(f"golden type above threshold | {len(type_auto)} tickets | accuracy {right / len(type_auto):.4f}")
+

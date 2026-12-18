@@ -1,70 +1,132 @@
-# Decisions
+# Design decisions
 
-Each entry: what was chosen, what was rejected, and the evidence.
+TriageIQ is built to assist a service desk agent, and it was measured for how far its predictions can be trusted. It does not automate the service desk. Each entry below gives what was chosen, what was rejected, and the evidence. Full numbers for the Dataset2 evaluation are in `docs/dataset2_report.md`.
 
-## Classifier: TF-IDF + Logistic Regression
-Rejected: MiniLM embeddings with a linear classifier.
-Evidence: on 719 tickets, TF-IDF scored higher on all three labels, and it is faster and easier to explain.
-Caveat: this comparison used cross-validation before near-duplicates were removed, so it has not been confirmed on the frozen split.
-Revisit: when a larger ticket dataset is added, since embedding and transformer models often gain more from extra data.
+## Current behaviour
 
-## Thresholds live in configs/thresholds.yaml
-Rejected: constants inside the code.
-Reason: a threshold only fits one model, one dataset and one embedding model. When any of them change, the number must be re-chosen, so it must be easy to edit. Tests check that the code reads the yaml, so a hardcoded number cannot sneak back in.
+| Step | Who decides |
+|---|---|
+| Queue | A human, always |
+| Priority | A human, always |
+| Type | The model if its confidence is at least 0.49, otherwise a human |
+| Draft reply | Written only when a matching article is found and the type is confident. A human approves every draft. |
 
-## Type 0.49, queue and priority never automated
-Chosen on the 74 val tickets of the frozen split. Target: 90% accuracy on at least 20 tickets.
-Type at 0.49 covers 25 tickets with 92.0% accuracy. The 95% lower bound is 75.0%, so the value is provisional.
-Queue and priority did not reach the target, so they are null in the yaml and never trusted automatically.
-The earlier values (queue 0.22, type 0.48) were chosen on data that contained reworded copies.
-The threshold was chosen and measured on the same val tickets, so 92.0% is likely optimistic. The test set is unused.
-Revisit: after probability calibration is added, and whenever the model or training data changes.
+On the 125 golden tickets this configuration wrote no drafts, and all 125 tickets went to a human. The models are not accurate enough yet to take work off the agent, and the system is built so that it never pretends otherwise.
 
-## Article distance limit 0.60
-Measured on matching, unrelated and hard-negative tickets. The hard negatives sat between 0.716 and 0.890, above the limit.
-Revisit: whenever the embedding model or the knowledge base changes, because distances shift with both.
+## Data
 
-## MiniLM kept for retrieval, for now
-Retrieval passed 15 of 15 on a 15-article knowledge base, so that test cannot tell embedding models apart.
-Revisit: once the knowledge base is larger and a labelled retrieval test set exists, compare MiniLM against larger models on hit rate, ranking quality and speed.
+### Original data and reproducible cleaning
 
-## Missing labels were checked, none found
-The raw data has no missing values in type, queue or priority, so no tickets are lost to label filtering. The tickets removed during cleaning (1,000 down to 719) come from the language, duplicate and length filters. Revisit when a second dataset is added, since it may have missing labels.
+Source: `lvogelFH/de-en-support-tickets` (CC BY 4.0), 1,000 tickets. Cleaning keeps English tickets: 280 German and 1 French ticket are removed, giving 719 rows. The duplicate and length filters remove none. `langdetect` is seeded (`DetectorFactory.seed = 0`), and running `scripts/prepare_data.py` twice gives an identical `clean.csv`.
 
-## Distance limit does not catch wrong-but-close articles
-The formal locked-out ticket gets kb002 (distance 0.303) instead of kb003 (0.352), a gap of 0.049.
-A top-two margin rule did not separate cases cleanly on 19 tickets: one correct ticket had a gap of 0.011. With only one wrong example, any cut-off would be a guess.
-Next steps: check whether kb002 and kb003 overlap in wording, add hybrid search and reranking, show both candidates to the approver when the gap is small, and choose a margin rule last using a larger labelled set.
+The raw data has no missing type, queue or priority values, so no tickets are lost to label filtering. A per-label loader was therefore not built.
 
-## Approval rules
-Every drafted reply needs human approval, because the queue prediction cannot be trusted yet. Tickets with an unsure type escalate with a reason. Confident Problem tickets escalate. A rejection ends the ticket as rejected_by_human and is not escalated yet.
-Revisit: once real approval and override data exists.
-
-## Open questions
-- A rejected ticket goes nowhere. It should probably be routed to a human queue.
-- Approval decisions are read as true or false by truthiness, so any non-empty value counts as approval. Validate the decision value before approvals are accepted over an API.
-- The distance check appears in both the router and the escalate step, so the reason text can drift from the rule if one changes. Consider one shared check.
-
-## Reproducible cleaning
-
-`langdetect` is seeded (`DetectorFactory.seed = 0`). Re-running `scripts/prepare_data.py` twice gave a `clean.csv` identical to the previous one. It has 719 rows: 280 German and 1 French tickets are removed from 1,000, and the duplicate and length filters remove none.
-
-## Frozen split with near-duplicates removed
+### Frozen split with near-duplicates removed
 
 - Stratified on queue, seed 42, 70/15/15: train 503, val 108, test 108.
 - Many tickets are reworded copies of each other. A copy in val or test of a training ticket leaks the answer and inflates scores.
-- Removed val tickets with MiniLM cosine similarity of 0.92 or more to a train ticket, and test tickets with the same similarity to a train or kept val ticket.
-- Result: train 503, val 74 (34 removed), test 64 (44 removed).
-- Checked six matched pairs by reading them, spread from 0.925 to 0.993. All were the same ticket reworded. The threshold was chosen on the text, not on model scores.
-- Limits: MiniLM reads only about the first 256 tokens. Copies scoring below 0.92 may remain. Copies within the same split are not removed.
-- Val and test are small, so one ticket moves a score by about 1.5 points.
+- Val tickets with MiniLM cosine similarity of 0.92 or more to a train ticket were removed. Test tickets with the same similarity to a train or kept val ticket were removed too.
+- Result: train 503, val 74 (34 removed), test 64 (44 removed). The split is frozen in `configs/splits.csv`.
+- Six matched pairs, from 0.925 to 0.993, were read by hand. All were the same ticket reworded. The threshold was chosen on the text, not on model scores.
+- Limits: MiniLM reads only about the first 256 tokens, so copies below 0.92 may remain, and copies within the same split are not removed. Val and test are small, so one ticket moves a score by about 1.5 points.
+- The test set has not been used. It will be used once, after all choices are final.
 
-## Baseline on the frozen split
+### Golden set
 
-- TF-IDF and logistic regression, trained on 503 tickets, scored on 74 val tickets.
-- queue: accuracy 0.338, macro F1 0.342 (majority baseline 0.338).
-- priority: accuracy 0.473, macro F1 0.441 (majority baseline 0.324).
-- type: accuracy 0.703, macro F1 0.691 (majority baseline 0.338).
-- The same models on the 34 removed val copies: queue 0.882, priority 0.971, type 0.941.
-- Earlier cross-validation scores (queue 0.593, priority 0.619, type 0.815) included copies and overstated performance on unseen tickets.
-- Queue is not accurate enough for automatic routing yet.
+125 synthetic tickets, drafted with AI and labelled with a written guide (`tests/golden/label_guide.md`), including 27 tickets with a matching knowledge-base article and 98 without. It was used to choose data, so its scores are somewhat optimistic. It is used to catch behaviour that val cannot show, such as wrong drafts and wrong articles.
+
+### Second dataset: not used
+
+`Tobi-Bueck/customer-support-tickets` (CC BY-NC 4.0, synthetic, 11,894 English rows after cleaning and removing near-copies) was evaluated for queue, type and priority. None of it is used for training. All three models train on the original 503 tickets.
+
+| Label | Audit result | Decision |
+|---|---|---|
+| Queue | 100 tickets, 10 per queue, no queue reached 8/10 (best 6/10) | Not used |
+| Priority | 50 tickets, 15 matched (about chance for three classes) | Not used |
+| Type: Change, Problem | 9/20 and 2/20 | Not used |
+| Type: Incident, Request | 20/20 each | Not used. Adding them lowered val macro F1 from 0.691 to 0.616 and did not improve golden. |
+
+Some mixes that included failed labels scored higher on golden, for example queue accuracy of 38.4% against 28.0%. They were still rejected, because a gain from labels that fail an audit cannot be trusted. The CC BY-NC licence is a further limit for any product use.
+
+Limits of the audits: an LLM labelled sampled tickets without seeing the existing labels. A second AI then filled in the check labels and the author reviewed them, so these are not independent human checks, and the priority adjudication step was not blind. The original dataset's labels were not audited to the same standard: only 9 original tickets were reviewed.
+
+## Models
+
+### Classifier: TF-IDF + Logistic Regression
+
+Rejected: MiniLM embeddings with a linear classifier.
+Evidence: on 719 tickets, TF-IDF scored higher on all three labels, and it is faster and easier to explain.
+Limit: that comparison used cross-validation before near-duplicates were removed, so it has not been confirmed on the frozen split.
+Re-check when a larger dataset is added, or before the final models are chosen.
+
+### Results on the frozen split
+
+TF-IDF + Logistic Regression, trained on 503 tickets, scored on the 74 val tickets.
+
+| Label | Accuracy | Macro F1 | Majority baseline |
+|---|---|---|---|
+| Queue | 0.338 | 0.342 | 0.338 |
+| Priority | 0.473 | 0.441 | 0.324 |
+| Type | 0.703 | 0.691 | 0.338 |
+
+Earlier cross-validation scores (queue 0.593, priority 0.619, type 0.815) included reworded copies and overstated performance on unseen tickets. The same models scored much higher on the 34 removed val copies (queue 0.882, priority 0.971, type 0.941), which shows how much the copies inflated them. Queue accuracy equals the majority baseline, so queue is not accurate enough for any automatic routing.
+
+### Results on the golden set
+
+| Label | Accuracy | Macro F1 | Majority baseline |
+|---|---|---|---|
+| Queue | 0.280 (lenient 0.336) | 0.254 | 0.136 |
+| Type | 0.464 | 0.231 | 0.568 |
+| Priority | 0.280 | 0.247 | 0.416 |
+
+The majority baseline is the score of always predicting the most common golden class: General Inquiry for queue, Request for type and low for priority. Queue is above its baseline. Type and priority are below theirs, and type macro F1 is only 0.23 with Request recall of 0.21. On golden, these models do not beat a constant guess for type or priority.
+
+## Thresholds and automation
+
+### Thresholds live in `configs/thresholds.yaml`
+
+Rejected: constants inside the code.
+Reason: a threshold fits only one model, one dataset and one embedding model. When any of them changes, the number must be chosen again, so it must be easy to edit. Tests check that the code reads the yaml, so a hardcoded number cannot sneak back in.
+
+### Type 0.49. Queue and priority are never automated.
+
+Chosen on the 74 val tickets. Target: 90% accuracy on at least 20 tickets.
+
+- Type at 0.49 covers 25 tickets with 92.0% accuracy. The 95% lower bound is 75.0%.
+- Queue and priority did not reach the target, so they are `null` in the yaml and never trusted automatically.
+- The earlier values (queue 0.22, type 0.48) were chosen on data that contained reworded copies.
+
+Limits: the threshold was chosen and measured on the same val tickets, so 92.0% is likely optimistic. Only 1 golden ticket cleared 0.49 and it was wrong, so golden gives no confirmation either way. The value is provisional until the test set is used.
+Re-check after probability calibration is added, and whenever the model or training data changes.
+
+## Retrieval
+
+### MiniLM for retrieval
+
+Retrieval uses `all-MiniLM-L6-v2` with ChromaDB over a 15-article knowledge base. It passed 15 of 15 on hand-written tickets, which is too easy a test to tell embedding models apart. On the golden set, the correct article was ranked first for 24 of 27 tickets and in the top 3 for 26 of 27.
+Re-check against larger models once the knowledge base is larger and a labelled retrieval test set exists.
+
+### Article distance limit 0.60
+
+Measured on matching, unrelated and hard-negative tickets. The hard negatives (IT tickets with no dedicated article) sat between 0.716 and 0.890, above the limit. Formal-style tickets with no article sat between 0.651 and 0.796, so the limit was lowered from 0.65 to 0.60. On the golden set, 87 of 98 tickets with no matching article were correctly rejected, so 11 still fell under the limit.
+Re-check whenever the embedding model or the knowledge base changes, because distances shift with both.
+
+### Wrong but close articles
+
+The distance limit does not catch an article that is close but wrong. The formal locked-out ticket gets kb002 (distance 0.303) instead of kb003 (0.352), a gap of 0.049. A top-two margin rule did not separate cases cleanly on 19 tickets, and with only one wrong example any cut-off would be a guess. Showing both candidates to the approver when the gap is small, and adding hybrid search or reranking, are the planned mitigations. A margin rule should be chosen last, using a larger labelled set.
+
+## Workflow
+
+### Approval rules
+
+Every drafted reply needs human approval. Tickets with an unsure type escalate with a reason. Confident Problem tickets escalate. A rejection ends the ticket as `rejected_by_human`.
+
+## Known limitations
+
+- The models are weak: queue and priority are at or near chance on val, and type is only moderate. On golden, type and priority score below a constant guess. The design reflects that, with a human deciding queue and priority.
+- All training data is synthetic or of unknown origin, and the golden set and the audits involved AI assistance. Results show how the system behaves on this kind of data, not on real service desk tickets.
+- Val and test are small, and some classes have only 3 or 4 tickets.
+- The 0.49 type threshold rests on val alone.
+- A rejected ticket is not yet routed to a human queue.
+- Approval decisions are read by truthiness, so any non-empty value counts as approval. The value must be validated before approvals are accepted over an API.
+- The distance check appears in both the router and the escalate step, so the reason text could drift from the rule if one changes.
