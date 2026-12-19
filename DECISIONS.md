@@ -174,3 +174,14 @@ Every drafted reply needs human approval. Tickets with an unsure type escalate w
 - A rejected ticket is not yet routed to a human queue.
 - Approval decisions are read by truthiness, so any non-empty value counts as approval. The value must be validated before approvals are accepted over an API.
 - The distance check appears in both the router and the escalate step, so the reason text could drift from the rule if one changes.
+
+## Learning curve (training tickets only, test set not used)
+
+- Question: does more data help, or are the labels the limit?
+- Method: TF-IDF + Logistic Regression trained on 25%, 50%, 75% and 100% of the training tickets inside each cross-validation fold (about 101, 202, 302 and 402 tickets). Nested subsets, same grouped cross-validation as the embeddings comparison (near-copies at cosine 0.92 kept together, 3 seeds, C chosen inside the training folds only, classes under 10 tickets dropped). The 100% point reproduces the earlier TF-IDF grouped CV numbers exactly.
+- Rule, fixed before the run: still rising if the mean macro F1 gain from 75% to 100% is at least +0.03 and larger than the spread between the seed-level gains.
+- Result (mean macro F1 at 25 / 50 / 75 / 100%): queue 0.299 / 0.357 / 0.386 / 0.383 (gain -0.003), type 0.542 / 0.625 / 0.675 / 0.692 (gain +0.018), priority 0.353 / 0.369 / 0.382 / 0.390 (gain +0.008). All three are flat under the rule.
+- Reading: queue and priority stay at a low level and do not respond to more tickets of this kind. Type is not flat from the start, but its gains shrink with each step (+0.083, +0.050, +0.017 per about 100 tickets), so another 100 tickets would likely add under 0.02 (extrapolation).
+- Decision: do not collect more tickets of this kind now. Queue and priority stay human only. Type keeps its 0.49 threshold. The queue audits (about 6 in 10 agreement) point to label design as the limit for queue; this curve alone does not prove it.
+- Not covered: the curve uses tickets from the same source. It cannot show whether differently written, more realistic tickets would help type on golden (46.4% accuracy, 1 of 125 tickets above 0.49).
+- Limits: synthetic or unknown-origin data, small subsets (25% is about 100 tickets), noisy early points, warnings about classes with 2 members at small subsets, no claim about real service desk tickets.
