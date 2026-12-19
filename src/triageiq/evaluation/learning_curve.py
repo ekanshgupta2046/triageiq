@@ -5,6 +5,8 @@ from sklearn.pipeline import Pipeline
 from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
 
 C_GRID = [0.1, 1, 10, 100]
+SEEDS = [0, 1, 2]
+MIN_GAIN = 0.03
 
 def nested_subsets(y, groups, n_steps, seed):
     X_unused = np.zeros(len(y))
@@ -24,3 +26,9 @@ def make_tfidf_model():
 def make_search(model, param_name):
     inner = StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=42)
     return GridSearchCV(model, {param_name: C_GRID}, cv=inner, scoring="f1_macro")
+
+def decide(f1s):
+    gain = f1s[-1] - f1s[-2]
+    seed_gains = gain.reshape(len(SEEDS), -1).mean(axis=1)
+    rising = bool(gain.mean() >= MIN_GAIN and gain.mean() > seed_gains.std())
+    return gain, seed_gains, rising
