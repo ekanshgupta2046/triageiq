@@ -1,9 +1,10 @@
 import numpy as np
-from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
+from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
 
+C_GRID = [0.1, 1, 10, 100]
 
 def nested_subsets(y, groups, n_steps, seed):
     X_unused = np.zeros(len(y))
@@ -19,3 +20,7 @@ def make_tfidf_model():
         ("tfidf", TfidfVectorizer(max_features=20000, ngram_range=(1, 2), stop_words="english")),
         ("clf", LogisticRegression(max_iter=1000, class_weight="balanced")),
     ])
+
+def make_search(model, param_name):
+    inner = StratifiedGroupKFold(n_splits=3, shuffle=True, random_state=42)
+    return GridSearchCV(model, {param_name: C_GRID}, cv=inner, scoring="f1_macro")
