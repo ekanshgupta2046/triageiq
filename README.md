@@ -67,6 +67,7 @@ not catch this. Planned fix: better retrieval and a human check when two article
 ## Results
 
 Classifier scores are on 74 validation tickets from a frozen split (stratified on queue, seed 42). Training uses 503 tickets. Reworded copies of training tickets were removed from validation and test. The test set was used once at the end (see Final test set result below).
+Learning curve: more tickets of the same kind would not help queue or priority (both flat). Type shows shrinking returns (+0.018 from the last 100 tickets). See DECISIONS.md.
 
 ### Classifier: TF-IDF + Logistic Regression
 
