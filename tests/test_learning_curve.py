@@ -50,3 +50,17 @@ def test_same_seed_same_result_other_seed_differs():
     c = nested_subsets(y, groups, N_STEPS, seed=1)
     assert all(np.array_equal(x, z) for x, z in zip(a, b))
     assert not np.array_equal(a[0], c[0])
+
+def make_skewed_data():
+    groups = np.repeat(np.arange(60), 3)
+    y = np.where(groups % 6 == 0, 1, 0)
+    return y, groups
+
+
+def test_class_mix_is_kept_in_every_subset():
+    y, groups = make_skewed_data()
+    subsets = nested_subsets(y, groups, N_STEPS, seed=0)
+    overall = np.bincount(y) / len(y)
+    for subset in subsets:
+        share = np.bincount(y[subset], minlength=len(overall)) / len(subset)
+        assert np.abs(share - overall).max() < 0.05
