@@ -1,5 +1,8 @@
 import numpy as np
 from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
 
 
 def nested_subsets(y, groups, n_steps, seed):
@@ -10,3 +13,9 @@ def nested_subsets(y, groups, n_steps, seed):
     for step in range(1, n_steps + 1):
         subsets.append(np.sort(np.concatenate(chunks[:step])))
     return subsets
+
+def make_tfidf_model():
+    return Pipeline([
+        ("tfidf", TfidfVectorizer(max_features=20000, ngram_range=(1, 2), stop_words="english")),
+        ("clf", LogisticRegression(max_iter=1000, class_weight="balanced")),
+    ])
