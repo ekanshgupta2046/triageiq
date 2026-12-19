@@ -5,6 +5,7 @@ from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
 from triageiq.evaluation.learning_curve import C_GRID, make_search
 import numpy as np
 from triageiq.evaluation.learning_curve import decide
+from triageiq.evaluation import learning_curve as lc
 
 
 def test_tfidf_model_has_the_agreed_settings():
@@ -59,3 +60,46 @@ def test_a_gain_smaller_than_the_seed_spread_is_flat():
     gain, seed_gains, rising = decide(f1s_with_seed_gains([-0.02, 0.04, 0.10]))
     assert np.isclose(gain.mean(), 0.04)
     assert rising is False
+
+def make_toy_tickets():
+    words = {
+        "print": "printer paper toner jam",
+        "vpn": "vpn login token expired",
+        "mail": "outlook mailbox email quota",
+    }
+    filler = ["please", "help", "urgent", "today", "thanks", "again", "broken", "issue"]
+    rng = np.random.default_rng(0)
+    texts, labels = [], []
+    for label, vocab in words.items():
+        vocab = vocab.split()
+        for _ in range(60):
+            picked = list(rng.choice(vocab, size=2)) + list(rng.choice(filler, size=3))
+            texts.append(" ".join(picked))
+            labels.append(label)
+    texts = np.array(texts, dtype=object)
+    y = np.array(labels)
+    groups = np.arange(len(y))
+    return texts, y, groups
+
+
+def test_score_curve_gives_one_score_per_step_and_fold(monkeypatch):
+    monkeypatch.setattr(lc, "SEEDS", [0])
+    texts, y, groups = make_toy_tickets()
+    f1s, sizes = lc.score_curve(texts, y, groups)
+    assert f1s.shape == (lc.N_STEPS, 5)
+    assert sizes.shape == (lc.N_STEPS, 5)
+
+
+def test_score_curve_sizes_grow_and_the_last_step_is_the_whole_training_fold(monkeypatch):
+    monkeypatch.setattr(lc, "SEEDS", [0])
+    texts, y, groups = make_toy_tickets()
+    f1s, sizes = lc.score_curve(texts, y, groups)
+    assert (np.diff(sizes, axis=0) > 0).all()
+    assert (sizes[-1] > 0.7 * len(y)).all()
+
+
+def test_score_curve_learns_an_easy_problem(monkeypatch):
+    monkeypatch.setattr(lc, "SEEDS", [0])
+    texts, y, groups = make_toy_tickets()
+    f1s, sizes = lc.score_curve(texts, y, groups)
+    assert f1s[-1].mean() > 0.9
