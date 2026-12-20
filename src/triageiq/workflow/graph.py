@@ -77,6 +77,13 @@ def escalate_node(state):
     reasons = escalation_reasons(state["triage"])
     return {"status": "escalated", "reason": "; ".join(reasons), "queue_assignment": HUMAN_REVIEW_QUEUE}
 
+def candidate_articles(t):
+    articles = t.get("suggested_articles") or []
+    out = []
+    for a in articles[:3]:
+        out.append({"id": a["id"], "title": a["title"], "distance": a["distance"]})
+    return out
+
 
 builder = StateGraph(TicketState)
 builder.add_node("classify", classify_node)
