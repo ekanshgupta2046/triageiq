@@ -128,3 +128,16 @@ def test_escalated_ticket_goes_to_human_review(monkeypatch):
     result = workflow.run_ticket("vpn keeps dropping", "test-escalate-owner")
     assert result["status"] == "escalated"
     assert result["queue_assignment"] == "human review"
+
+def test_approval_shows_the_top_three_articles(monkeypatch):
+    t = make_triage(type_name="Change")
+    t["suggested_articles"] = [
+        {"id": "kb001", "title": "VPN keeps disconnecting", "distance": 0.2},
+        {"id": "kb002", "title": "Password reset", "distance": 0.5},
+        {"id": "kb003", "title": "Printer offline", "distance": 0.6},
+    ]
+    monkeypatch.setattr(workflow, "triage_ticket", lambda text: t)
+    result = workflow.run_ticket("upgrade the server", "test-candidates")
+    payload = result["__interrupt__"][0].value
+    assert [a["id"] for a in payload["candidate_articles"]] == ["kb001", "kb002", "kb003"]
+    assert payload["candidate_articles"][1]["distance"] == 0.5
