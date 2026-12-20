@@ -62,7 +62,6 @@ not catch this. Planned fix: better retrieval and a human check when two article
 | Package structure and tests (pytest) | Done |
 | Golden set evaluation (125 tickets) | Done |
 | Second dataset evaluation | Done, not used for training |
-| ServiceNow REST API integration | Planned |
 
 ## Results
 
@@ -299,4 +298,3 @@ A second dataset, Tobi-Bueck/customer-support-tickets (CC BY-NC 4.0, synthetic),
 - [ ] Merge or rework the overlapping queues to raise queue coverage
 - [x] LangGraph workflow with human approval
 - [x] Final evaluation on the test set (run once)
-- [ ] ServiceNow REST API integration
