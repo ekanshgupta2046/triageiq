@@ -67,6 +67,7 @@ def approval_node(state):
         "question": "Approve this resolution?",
         "ticket": state["ticket_text"],
         "proposed_resolution": state["resolution"],
+        "candidate_articles": candidate_articles(state["triage"]),
     })
     if decision is True:
         return {"status": "approved", "approved": True}
