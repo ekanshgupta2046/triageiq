@@ -126,18 +126,26 @@ def approve(thread_id, decision, app=None):
 
 
 if __name__ == "__main__":
+    import uuid
+    from dotenv import load_dotenv
+    from triageiq.db.checkpointer import open_checkpointer
+    from triageiq.db.connection import get_database_url
+
+    load_dotenv()
     tickets = [
         "My VPN keeps dropping every few minutes",
         "What time does the cafeteria open?",
         "We would like to upgrade the production database server next weekend, please approve the change window.",
     ]
-    for i, text in enumerate(tickets):
-        thread_id = "demo-" + str(i)
-        result = run_ticket(text, thread_id)
-        print(text[:70])
-        if "__interrupt__" in result:
-            print("   paused, waiting for a human to approve")
-            final = approve(thread_id, True)
-            print("   after approval:", final["status"])
-        else:
-            print("   status:", result["status"], "|", result.get("reason", ""), "|", result.get("queue_assignment", ""))
+    with open_checkpointer(get_database_url()) as checkpointer:
+        app = build_graph(checkpointer)
+        for text in tickets:
+            thread_id = "demo-" + str(uuid.uuid4())
+            result = run_ticket(text, thread_id, app)
+            print(text[:70])
+            if "__interrupt__" in result:
+                print("   paused, waiting for a human to approve")
+                final = approve(thread_id, True, app)
+                print("   after approval:", final["status"])
+            else:
+                print("   status:", result["status"], "|", result.get("reason", ""), "|", result.get("queue_assignment", ""))
