@@ -98,12 +98,18 @@ builder.add_conditional_edges("classify", route_after_classify, {"resolve": "res
 builder.add_edge("approval", END)
 builder.add_edge("escalate", END)
 
-graph = builder.compile(checkpointer=InMemorySaver())
+def build_graph(checkpointer):
+    return builder.compile(checkpointer=checkpointer)
 
 
-def run_ticket(text, thread_id):
+graph = build_graph(InMemorySaver())
+
+
+def run_ticket(text, thread_id, app=None):
+    if app is None:
+        app = graph
     config = {"configurable": {"thread_id": thread_id}}
-    return graph.invoke({"ticket_text": text}, config)
+    return app.invoke({"ticket_text": text}, config)
 
 def check_decision(decision):
     if isinstance(decision, bool):
@@ -111,10 +117,12 @@ def check_decision(decision):
     raise ValueError("approval decision must be True or False, got " + repr(decision))
 
 
-def approve(thread_id, decision):
+def approve(thread_id, decision, app=None):
     decision = check_decision(decision)
+    if app is None:
+        app = graph
     config = {"configurable": {"thread_id": thread_id}}
-    return graph.invoke(Command(resume=decision), config)
+    return app.invoke(Command(resume=decision), config)
 
 
 if __name__ == "__main__":
