@@ -1,4 +1,5 @@
 article_distance_limit: 0.60
+human_review_queue: human review
 thresholds:
   queue: null
   type: 0.49

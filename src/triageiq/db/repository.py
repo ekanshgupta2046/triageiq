@@ -1,0 +1,19 @@
+from triageiq.db.models import TicketRecord
+
+
+def save_ticket(session, ticket_text, result):
+    record = TicketRecord(
+        ticket_text=ticket_text,
+        queue=result["queue"],
+        queue_confidence=result["queue_confidence"],
+        queue_auto=result["queue_auto"],
+        type=result["type"],
+        type_confidence=result["type_confidence"],
+        type_auto=result["type_auto"],
+        priority=result["priority"],
+        priority_confidence=result["priority_confidence"],
+        suggested_articles=result["suggested_articles"],
+    )
+    session.add(record)
+    session.commit()
+    return record

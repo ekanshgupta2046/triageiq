@@ -1,0 +1,60 @@
+import os
+
+import pytest
+from dotenv import load_dotenv
+from sqlalchemy import create_engine, select
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
+
+from triageiq.db.models import Base, TicketRecord
+from triageiq.db.repository import save_ticket
+
+
+@pytest.fixture
+def session():
+    load_dotenv()
+    url = os.environ.get("TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("TEST_DATABASE_URL is not set")
+    if not url.endswith("_test"):
+        pytest.fail("TEST_DATABASE_URL must point to a database ending in _test")
+
+    engine = create_engine(url, connect_args={"connect_timeout": 3})
+    try:
+        with engine.connect():
+            pass
+    except OperationalError as e:
+        pytest.skip(f"cannot connect to the test database: {e}")
+
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        yield session
+    Base.metadata.drop_all(engine)
+    engine.dispose()
+
+
+def test_save_ticket_stores_the_triage_result(session):
+    result = {
+        "queue": "IT Support",
+        "queue_confidence": 0.41,
+        "queue_auto": False,
+        "type": "Incident",
+        "type_confidence": 0.82,
+        "type_auto": True,
+        "priority": "high",
+        "priority_confidence": 0.55,
+        "priority_note": "suggestion only, a human confirms priority",
+        "needs_human": True,
+        "suggested_articles": [{"id": "kb-1", "title": "VPN drops", "distance": 0.3}],
+    }
+
+    record_id = save_ticket(session, "My VPN keeps dropping", result).id
+    session.expire_all()
+    saved = session.execute(select(TicketRecord)).scalar_one()
+
+    assert saved.id == record_id
+    assert saved.ticket_text == "My VPN keeps dropping"
+    assert saved.queue == "IT Support"
+    assert saved.type_auto is True
+    assert saved.suggested_articles == result["suggested_articles"]
+    assert saved.created_at is not None

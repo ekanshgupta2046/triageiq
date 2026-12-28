@@ -12,3 +12,8 @@ chromadb
 pytest
 langgraph
 pyyaml
+sqlalchemy
+psycopg[binary]
+python-dotenv
+httpx2
+langgraph-checkpoint-postgres

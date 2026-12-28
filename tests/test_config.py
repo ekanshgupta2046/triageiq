@@ -11,3 +11,9 @@ def test_rejects_threshold_above_one(tmp_path):
     bad.write_text("article_distance_limit: 0.6\nthresholds:\n  queue: 1.5\n")
     with pytest.raises(ValueError):
         load_thresholds(bad)
+
+def test_rejects_missing_human_review_queue(tmp_path):
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("article_distance_limit: 0.6\nthresholds:\n  queue: null\n")
+    with pytest.raises(ValueError):
+        load_thresholds(bad)
