@@ -27,3 +27,7 @@ def test_null_threshold_never_auto_handles(monkeypatch):
     monkeypatch.setitem(triage.THRESHOLDS, "queue", None)
     r = triage.triage_ticket("I was charged twice for my last invoice")
     assert not r["queue_auto"]
+
+def test_workflow_human_review_queue_comes_from_yaml():
+    cfg = load_thresholds()
+    assert workflow.HUMAN_REVIEW_QUEUE == cfg["human_review_queue"]

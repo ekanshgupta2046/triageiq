@@ -8,7 +8,7 @@ from triageiq.triage import triage_ticket
 from triageiq.retrieval.kb_articles import ARTICLES
 
 ARTICLE_DISTANCE_LIMIT = load_thresholds()["article_distance_limit"]
-HUMAN_REVIEW_QUEUE = "human review"
+HUMAN_REVIEW_QUEUE = load_thresholds()["human_review_queue"]
 
 ARTICLE_BY_ID = {a["id"]: a for a in ARTICLES}
 

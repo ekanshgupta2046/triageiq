@@ -154,6 +154,24 @@ The type threshold was chosen and measured on the same val tickets. On the test 
 
 Queue and priority are suggestions only. Because queue is never trusted automatically, `needs_human` is always true.
 
+## PostgreSQL
+
+PostgreSQL stores every `/triage` result (table `tickets`) and the workflow's paused tickets (the `checkpoint` tables). You need Docker Desktop running.
+
+Run these once, from the project root, after installing the packages:
+
+```powershell
+Copy-Item .env.example .env
+# edit .env and replace change-me with your own password (letters and digits only)
+docker compose up -d --wait
+docker compose exec db createdb -U triageiq triageiq_test
+python scripts/init_db.py
+```
+
+`.env` is ignored by Git. If the database is down, `/triage` still answers, with an empty `record_id`, and logs the error.
+
+The workflow demo (`python -m triageiq.workflow.graph`) keeps its state in PostgreSQL. It needs the models and the knowledge base to be built first. The API is not connected to the workflow yet.
+
 ## API
 
 Start the server from the project root (run `python scripts/train_final.py` first so the models exist):
@@ -168,7 +186,7 @@ Then open http://127.0.0.1:8000/docs, or call it from PowerShell:
 Invoke-RestMethod -Uri http://127.0.0.1:8000/triage -Method Post -ContentType "application/json" -Body '{"text": "I was charged twice for my subscription this month"}'
 ```
 
-The response contains `queue`, `type` and `priority` with confidences, the `queue_auto` and `type_auto` flags, `needs_human`, and the top 3 `suggested_articles`.
+The response contains `queue`, `type` and `priority` with confidences, the `queue_auto` and `type_auto` flags, `needs_human`, the top 3 `suggested_articles`, and `record_id`, the id of the saved row.
 
 <!-- Add the /docs screenshot here once taken: ![API docs](docs/api_docs.png) -->
 
@@ -178,7 +196,7 @@ The response contains `queue`, `type` and `priority` with confidences, the `queu
 python -m pytest -v
 ```
 
-39 tests cover the triage function and API, the retrieval cutoffs, the workflow paths (approval, rejection, escalation), the config loader, the frozen split and the paths module.
+77 tests cover the triage function and API, the retrieval cutoffs, the workflow paths (approval, rejection, escalation), the config loader, the frozen split, the paths module, and saving to PostgreSQL. The database tests use `triageiq_test` and are skipped if it is not set up or not reachable.
 
 ## Key findings
 
@@ -203,7 +221,7 @@ python -m pytest -v
 
 ```
 configs/
-  thresholds.yaml        confidence thresholds and the article distance limit
+  thresholds.yaml        confidence thresholds, article distance limit, human review queue name
   labels.yaml            allowed label values
   splits.csv             frozen train, validation and test split
 scripts/
@@ -227,6 +245,7 @@ scripts/
   measure_margins.py     gap between the top two articles
   threshold_curve.py     confidence thresholds from validation data
   predict_test.py        try the saved models on example tickets
+  init_db.py             create the database tables
 src/triageiq/
   paths.py               project folder locations
   config.py              loads and checks configs/thresholds.yaml
@@ -236,6 +255,7 @@ src/triageiq/
   retrieval/             knowledge base articles and retrieve()
   workflow/graph.py      LangGraph workflow with human approval
   evaluation/            sample tickets used by the evals and tests
+  db/                    database connection, ticket table, saving, checkpointer
 tests/                   pytest tests
 tests/golden/            golden tickets and the label guide
 docs/                    confusion matrix images and the Dataset2 evaluation report
@@ -274,6 +294,8 @@ python -m uvicorn triageiq.api.main:app --reload
 ```
 
 The first run downloads the dataset and the embedding model (about 90 MB). The `data/`, `models/` and `chroma_db/` folders are created locally and are not stored in the repo, so `train_final.py` must be run before the API or the tests.
+
+Then follow the PostgreSQL section above.
 
 ## Data
 
