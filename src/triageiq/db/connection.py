@@ -13,4 +13,4 @@ def get_database_url():
 
 def make_engine():
     load_dotenv()
-    return create_engine(get_database_url())
+    return create_engine(get_database_url(), connect_args={"connect_timeout": 3}, pool_pre_ping=True, hide_parameters=True)
