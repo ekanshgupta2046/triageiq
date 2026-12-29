@@ -79,3 +79,19 @@ def test_get_ticket_for_update_locks_the_row(session):
                 repository.get_ticket_for_update(other, record_id)
     finally:
         session.rollback()
+
+def test_add_audit_record_stores_who_decided(session):
+    from triageiq.db import repository
+
+    result = {
+        "queue": "IT Support", "queue_confidence": 0.41, "queue_auto": False,
+        "type": "Incident", "type_confidence": 0.82, "type_auto": True,
+        "priority": "high", "priority_confidence": 0.55, "suggested_articles": [],
+    }
+    record_id = save_ticket(session, "VPN drops", result, uuid4()).id
+
+    repository.add_audit_record(session, record_id, "ekku", True)
+    session.commit()
+
+    row = session.execute(text("SELECT ticket_id, approver, approved FROM approval_audit")).one()
+    assert tuple(row) == (record_id, "ekku", True)

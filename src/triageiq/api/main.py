@@ -14,9 +14,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from triageiq.db.checkpointer import open_checkpointer
 from triageiq.db.connection import get_database_url, make_engine
-from triageiq.db.repository import get_ticket_for_update, save_ticket
+from triageiq.db.repository import add_audit_record, get_ticket_for_update, save_ticket
 from triageiq.triage import triage_ticket
 from triageiq.workflow.graph import approve, build_graph, run_ticket
+from triageiq.api.auth import get_approver
 
 logger = logging.getLogger(__name__)
 
@@ -82,7 +83,7 @@ def triage(ticket: Ticket, session: Session = Depends(get_session)):
     return result
 
 @app.post("/tickets/{record_id}/approval")
-def approve_ticket(record_id: int, decision: Decision, session: Session = Depends(get_session)):
+def approve_ticket(record_id: int, decision: Decision, session: Session = Depends(get_session), approver: str = Depends(get_approver)):
     try:
         record = get_ticket_for_update(session, record_id)
         if record is None:
@@ -94,7 +95,9 @@ def approve_ticket(record_id: int, decision: Decision, session: Session = Depend
         with open_workflow() as workflow:
             state = workflow.get_state({"configurable": {"thread_id": thread_id}})
             if state.next == ("approval",):
+                add_audit_record(session, record_id, approver, decision.approved)
                 values = approve(thread_id, decision.approved, workflow)
+                session.commit()
             else:
                 values = state.values
     except (SQLAlchemyError, psycopg.Error):
