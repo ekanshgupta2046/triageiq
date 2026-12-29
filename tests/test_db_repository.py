@@ -1,5 +1,5 @@
 import os
-
+from uuid import uuid4
 import pytest
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, select
@@ -48,7 +48,8 @@ def test_save_ticket_stores_the_triage_result(session):
         "suggested_articles": [{"id": "kb-1", "title": "VPN drops", "distance": 0.3}],
     }
 
-    record_id = save_ticket(session, "My VPN keeps dropping", result).id
+    thread_id = uuid4()
+    record_id = save_ticket(session, "My VPN keeps dropping", result, thread_id).id
     session.expire_all()
     saved = session.execute(select(TicketRecord)).scalar_one()
 
@@ -58,3 +59,4 @@ def test_save_ticket_stores_the_triage_result(session):
     assert saved.type_auto is True
     assert saved.suggested_articles == result["suggested_articles"]
     assert saved.created_at is not None
+    assert saved.thread_id == thread_id

@@ -1,7 +1,7 @@
 from triageiq.db.models import TicketRecord
 
 
-def save_ticket(session, ticket_text, result):
+def save_ticket(session, ticket_text, result, thread_id=None):
     record = TicketRecord(
         ticket_text=ticket_text,
         queue=result["queue"],
@@ -13,6 +13,7 @@ def save_ticket(session, ticket_text, result):
         priority=result["priority"],
         priority_confidence=result["priority_confidence"],
         suggested_articles=result["suggested_articles"],
+        thread_id=thread_id,
     )
     session.add(record)
     session.commit()
