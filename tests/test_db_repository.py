@@ -1,8 +1,8 @@
 import os
-
+from uuid import uuid4
 import pytest
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, select,text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
@@ -48,7 +48,8 @@ def test_save_ticket_stores_the_triage_result(session):
         "suggested_articles": [{"id": "kb-1", "title": "VPN drops", "distance": 0.3}],
     }
 
-    record_id = save_ticket(session, "My VPN keeps dropping", result).id
+    thread_id = uuid4()
+    record_id = save_ticket(session, "My VPN keeps dropping", result, thread_id).id
     session.expire_all()
     saved = session.execute(select(TicketRecord)).scalar_one()
 
@@ -58,3 +59,39 @@ def test_save_ticket_stores_the_triage_result(session):
     assert saved.type_auto is True
     assert saved.suggested_articles == result["suggested_articles"]
     assert saved.created_at is not None
+    assert saved.thread_id == thread_id
+
+def test_get_ticket_for_update_locks_the_row(session):
+    from triageiq.db import repository
+
+    result = {
+        "queue": "IT Support", "queue_confidence": 0.41, "queue_auto": False,
+        "type": "Incident", "type_confidence": 0.82, "type_auto": True,
+        "priority": "high", "priority_confidence": 0.55, "suggested_articles": [],
+    }
+    record_id = save_ticket(session, "VPN drops", result, uuid4()).id
+
+    try:
+        repository.get_ticket_for_update(session, record_id)
+        with Session(session.get_bind()) as other:
+            other.execute(text("SET lock_timeout = '500ms'"))
+            with pytest.raises(OperationalError):
+                repository.get_ticket_for_update(other, record_id)
+    finally:
+        session.rollback()
+
+def test_add_audit_record_stores_who_decided(session):
+    from triageiq.db import repository
+
+    result = {
+        "queue": "IT Support", "queue_confidence": 0.41, "queue_auto": False,
+        "type": "Incident", "type_confidence": 0.82, "type_auto": True,
+        "priority": "high", "priority_confidence": 0.55, "suggested_articles": [],
+    }
+    record_id = save_ticket(session, "VPN drops", result, uuid4()).id
+
+    repository.add_audit_record(session, record_id, "ekku", True)
+    session.commit()
+
+    row = session.execute(text("SELECT ticket_id, approver, approved FROM approval_audit")).one()
+    assert tuple(row) == (record_id, "ekku", True)

@@ -8,5 +8,5 @@ def test_ticket_table_has_the_triage_columns():
         "queue", "queue_confidence", "queue_auto",
         "type", "type_confidence", "type_auto",
         "priority", "priority_confidence",
-        "suggested_articles",
+        "suggested_articles", "thread_id",
     }

@@ -17,3 +17,4 @@ psycopg[binary]
 python-dotenv
 httpx2
 langgraph-checkpoint-postgres
+alembic

@@ -168,9 +168,15 @@ docker compose exec db createdb -U triageiq triageiq_test
 python scripts/init_db.py
 ```
 
-`.env` is ignored by Git. If the database is down, `/triage` still answers, with an empty `record_id`, and logs the error.
+If your database already has a `tickets` table from before migrations were added, run `alembic stamp 0001` once before `python scripts/init_db.py`.
 
-The workflow demo (`python -m triageiq.workflow.graph`) keeps its state in PostgreSQL. It needs the models and the knowledge base to be built first. The API is not connected to the workflow yet.
+`.env` is ignored by Git. `/triage` returns a `status`: `waiting_for_approval` (with a `proposed_resolution`) or `escalated` (with a `reason`). If the database is down it still returns the predictions and logs the error, but `status` is empty because nothing can be approved.
+
+A waiting ticket is decided with `POST /tickets/{record_id}/approval` and the body `{"approved": true}` or `{"approved": false}`. Repeating the same decision is safe. It returns 404 for an unknown ticket, 409 if the ticket is not waiting or has the opposite decision, and 503 if the database is down.
+
+The approval request needs `Authorization: Bearer <token>`. Set `APPROVER_TOKENS=name:token` in `.env` (several pairs are separated by commas). Each decision is recorded in `approval_audit` with the approver's name. The audit row and the workflow state are saved on separate connections, so a failure at the final commit can leave a decision without an audit row. Run `python scripts/init_db.py` after pulling to apply new migrations.
+
+The workflow demo (`python -m triageiq.workflow.graph`) keeps its state in PostgreSQL. It needs the models and the knowledge base to be built first.
 
 ## API
 
@@ -196,7 +202,7 @@ The response contains `queue`, `type` and `priority` with confidences, the `queu
 python -m pytest -v
 ```
 
-77 tests cover the triage function and API, the retrieval cutoffs, the workflow paths (approval, rejection, escalation), the config loader, the frozen split, the paths module, and saving to PostgreSQL. The database tests use `triageiq_test` and are skipped if it is not set up or not reachable.
+98 tests cover the triage function and API, the retrieval cutoffs, the workflow paths (approval, rejection, escalation), the config loader, the frozen split, the paths module, and saving to PostgreSQL. The database tests use `triageiq_test` and are skipped if it is not set up or not reachable.
 
 ## Key findings
 
@@ -224,6 +230,7 @@ configs/
   thresholds.yaml        confidence thresholds, article distance limit, human review queue name
   labels.yaml            allowed label values
   splits.csv             frozen train, validation and test split
+  migrations/              Alembic schema revisions
 scripts/
   inspect_data.py        download the dataset and print class counts
   prepare_data.py        keep English tickets, remove duplicates and short tickets
@@ -245,12 +252,13 @@ scripts/
   measure_margins.py     gap between the top two articles
   threshold_curve.py     confidence thresholds from validation data
   predict_test.py        try the saved models on example tickets
-  init_db.py             create the database tables
+  init_db.py             run the migrations and create the checkpoint tables
 src/triageiq/
   paths.py               project folder locations
   config.py              loads and checks configs/thresholds.yaml
   triage.py              labels, confidence, escalation flags, suggested articles
   api/main.py            FastAPI app with the /triage endpoint
+  api/auth.py            approver tokens for the approval endpoint
   data/                  loading the frozen split, near-copy check, label checks
   retrieval/             knowledge base articles and retrieve()
   workflow/graph.py      LangGraph workflow with human approval
