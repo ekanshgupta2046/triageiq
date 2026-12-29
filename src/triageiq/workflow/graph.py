@@ -133,6 +133,7 @@ if __name__ == "__main__":
 
     load_dotenv()
     tickets = [
+        "Dear Support Team, I am writing to report an incident. Since this morning my VPN connection has been disconnecting every few minutes and I cannot access internal systems. Please investigate this issue urgently.",
         "My VPN keeps dropping every few minutes",
         "What time does the cafeteria open?",
         "We would like to upgrade the production database server next weekend, please approve the change window.",
