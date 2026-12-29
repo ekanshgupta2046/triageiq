@@ -2,7 +2,7 @@ import os
 import pytest
 
 if not os.path.exists("models/queue_final.joblib"):
-    pytest.skip("models not trained yet, run src/train_final.py first", allow_module_level=True)
+    pytest.skip("models not trained yet, run scripts/train_final.py first", allow_module_level=True)
 
 from triageiq.workflow import graph as workflow
 

@@ -62,6 +62,8 @@ not catch this. Planned fix: better retrieval and a human check when two article
 | Package structure and tests (pytest) | Done |
 | Golden set evaluation (125 tickets) | Done |
 | Second dataset evaluation | Done, not used for training |
+| PostgreSQL storage with Alembic migrations | Done |
+| Approval endpoint with approver tokens and audit log | Done |
 
 ## Results
 
@@ -194,6 +196,8 @@ Invoke-RestMethod -Uri http://127.0.0.1:8000/triage -Method Post -ContentType "a
 
 The response contains `queue`, `type` and `priority` with confidences, the `queue_auto` and `type_auto` flags, `needs_human`, the top 3 `suggested_articles`, and `record_id`, the id of the saved row.
 
+It also returns `status`, `reason` and `proposed_resolution`.
+
 <!-- Add the /docs screenshot here once taken: ![API docs](docs/api_docs.png) -->
 
 ## Tests
@@ -230,7 +234,7 @@ configs/
   thresholds.yaml        confidence thresholds, article distance limit, human review queue name
   labels.yaml            allowed label values
   splits.csv             frozen train, validation and test split
-  migrations/              Alembic schema revisions
+migrations/              Alembic schema revisions
 scripts/
   inspect_data.py        download the dataset and print class counts
   prepare_data.py        keep English tickets, remove duplicates and short tickets

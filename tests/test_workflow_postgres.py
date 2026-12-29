@@ -7,7 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.exc import OperationalError
 
 if not os.path.exists("models/queue_final.joblib"):
-    pytest.skip("models not trained yet, run src/train_final.py first", allow_module_level=True)
+    pytest.skip("models not trained yet, run scripts/train_final.py first", allow_module_level=True)
 
 from triageiq.db.checkpointer import open_checkpointer
 from triageiq.workflow import graph as workflow
