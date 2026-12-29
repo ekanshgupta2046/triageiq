@@ -1,5 +1,5 @@
 from datetime import datetime
-
+from uuid import UUID
 from sqlalchemy import DateTime, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -24,3 +24,4 @@ class TicketRecord(Base):
     priority: Mapped[str]
     priority_confidence: Mapped[float]
     suggested_articles: Mapped[list] = mapped_column(JSONB)
+    thread_id: Mapped[UUID | None] = mapped_column(unique=True)

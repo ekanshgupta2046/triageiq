@@ -168,6 +168,8 @@ docker compose exec db createdb -U triageiq triageiq_test
 python scripts/init_db.py
 ```
 
+If your database already has a `tickets` table from before migrations were added, run `alembic stamp 0001` once before `python scripts/init_db.py`.
+
 `.env` is ignored by Git. If the database is down, `/triage` still answers, with an empty `record_id`, and logs the error.
 
 The workflow demo (`python -m triageiq.workflow.graph`) keeps its state in PostgreSQL. It needs the models and the knowledge base to be built first. The API is not connected to the workflow yet.
@@ -196,7 +198,7 @@ The response contains `queue`, `type` and `priority` with confidences, the `queu
 python -m pytest -v
 ```
 
-77 tests cover the triage function and API, the retrieval cutoffs, the workflow paths (approval, rejection, escalation), the config loader, the frozen split, the paths module, and saving to PostgreSQL. The database tests use `triageiq_test` and are skipped if it is not set up or not reachable.
+79 tests cover the triage function and API, the retrieval cutoffs, the workflow paths (approval, rejection, escalation), the config loader, the frozen split, the paths module, and saving to PostgreSQL. The database tests use `triageiq_test` and are skipped if it is not set up or not reachable.
 
 ## Key findings
 
@@ -245,7 +247,7 @@ scripts/
   measure_margins.py     gap between the top two articles
   threshold_curve.py     confidence thresholds from validation data
   predict_test.py        try the saved models on example tickets
-  init_db.py             create the database tables
+  init_db.py             run the migrations and create the checkpoint tables
 src/triageiq/
   paths.py               project folder locations
   config.py              loads and checks configs/thresholds.yaml

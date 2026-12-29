@@ -1,12 +1,17 @@
+from pathlib import Path
+
+from alembic import command
+from alembic.config import Config
+from dotenv import load_dotenv
+
 from triageiq.db.checkpointer import open_checkpointer
-from triageiq.db.connection import get_database_url, make_engine
-from triageiq.db.models import Base
+from triageiq.db.connection import get_database_url
 
 
 if __name__ == "__main__":
-    engine = make_engine()
-    Base.metadata.create_all(engine)
-    print("tables:", ", ".join(Base.metadata.tables))
+    load_dotenv()
+    command.upgrade(Config(Path(__file__).resolve().parents[1] / "alembic.ini"), "head")
+    print("tickets table ready")
 
     with open_checkpointer(get_database_url()) as checkpointer:
         checkpointer.setup()
