@@ -8,15 +8,15 @@ from uuid import uuid4
 
 import psycopg
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI
-from pydantic import BaseModel
+from fastapi import Depends, FastAPI, HTTPException
+from pydantic import BaseModel, StrictBool
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from triageiq.db.checkpointer import open_checkpointer
 from triageiq.db.connection import get_database_url, make_engine
-from triageiq.db.repository import save_ticket
+from triageiq.db.repository import get_ticket_for_update, save_ticket
 from triageiq.triage import triage_ticket
-from triageiq.workflow.graph import build_graph, run_ticket
+from triageiq.workflow.graph import approve, build_graph, run_ticket
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +25,9 @@ app = FastAPI(title="TriageIQ")
 
 class Ticket(BaseModel):
     text: str
-
+    
+class Decision(BaseModel):
+    approved: StrictBool
 
 @lru_cache
 def get_engine():
@@ -78,3 +80,29 @@ def triage(ticket: Ticket, session: Session = Depends(get_session)):
             result["status"] = state["status"]
             result["reason"] = state.get("reason")
     return result
+
+@app.post("/tickets/{record_id}/approval")
+def approve_ticket(record_id: int, decision: Decision, session: Session = Depends(get_session)):
+    try:
+        record = get_ticket_for_update(session, record_id)
+        if record is None:
+            raise HTTPException(status_code=404, detail="ticket not found")
+        if record.thread_id is None:
+            raise HTTPException(status_code=409, detail="ticket is not waiting for approval")
+
+        thread_id = str(record.thread_id)
+        with open_workflow() as workflow:
+            state = workflow.get_state({"configurable": {"thread_id": thread_id}})
+            if state.next == ("approval",):
+                values = approve(thread_id, decision.approved, workflow)
+            else:
+                values = state.values
+    except (SQLAlchemyError, psycopg.Error):
+        logger.exception("could not record the approval")
+        raise HTTPException(status_code=503, detail="approval is unavailable, try again later")
+
+    if "approved" not in values:
+        raise HTTPException(status_code=409, detail="ticket is not waiting for approval")
+    if values["approved"] != decision.approved:
+        raise HTTPException(status_code=409, detail="ticket already has a different decision")
+    return {"record_id": record_id, "status": values["status"]}

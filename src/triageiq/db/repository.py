@@ -18,3 +18,6 @@ def save_ticket(session, ticket_text, result, thread_id=None):
     session.add(record)
     session.commit()
     return record
+
+def get_ticket_for_update(session, record_id):
+    return session.get(TicketRecord, record_id, with_for_update=True)

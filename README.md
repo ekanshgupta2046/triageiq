@@ -170,7 +170,9 @@ python scripts/init_db.py
 
 If your database already has a `tickets` table from before migrations were added, run `alembic stamp 0001` once before `python scripts/init_db.py`.
 
-`.env` is ignored by Git. If the database is down, `/triage` still answers, with an empty `record_id`, and logs the error.
+`.env` is ignored by Git. `/triage` returns a `status`: `waiting_for_approval` (with a `proposed_resolution`) or `escalated` (with a `reason`). If the database is down it still returns the predictions and logs the error, but `status` is empty because nothing can be approved.
+
+A waiting ticket is decided with `POST /tickets/{record_id}/approval` and the body `{"approved": true}` or `{"approved": false}`. Repeating the same decision is safe. It returns 404 for an unknown ticket, 409 if the ticket is not waiting or has the opposite decision, and 503 if the database is down.
 
 The workflow demo (`python -m triageiq.workflow.graph`) keeps its state in PostgreSQL. It needs the models and the knowledge base to be built first. The API is not connected to the workflow yet.
 
@@ -198,7 +200,7 @@ The response contains `queue`, `type` and `priority` with confidences, the `queu
 python -m pytest -v
 ```
 
-79 tests cover the triage function and API, the retrieval cutoffs, the workflow paths (approval, rejection, escalation), the config loader, the frozen split, the paths module, and saving to PostgreSQL. The database tests use `triageiq_test` and are skipped if it is not set up or not reachable.
+92 tests cover the triage function and API, the retrieval cutoffs, the workflow paths (approval, rejection, escalation), the config loader, the frozen split, the paths module, and saving to PostgreSQL. The database tests use `triageiq_test` and are skipped if it is not set up or not reachable.
 
 ## Key findings
 
